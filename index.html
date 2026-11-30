@@ -1,0 +1,1249 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>BRSCCS | Enterprise</title><style>*{box-sizing:border-box}body{margin:0;font:15px system-ui;color:#172b43;background:#f5f8fb}aside{background:#10243b;color:#e1edf5;padding:25px;width:245px;position:fixed;height:100%;overflow:auto}aside button{display:block;width:100%;text-align:left;background:none;color:inherit;border:0;padding:13px;cursor:pointer}aside button:hover{background:#24465c}main{margin-left:245px;max-width:1250px;padding:40px}h1{font-size:34px;letter-spacing:-1px}small{color:#688096}select,input,textarea,button{font:inherit;padding:12px;border:1px solid #c8d6df;border-radius:8px}textarea{width:100%;min-height:110px;resize:vertical}button{cursor:pointer;background:#126d77;color:white;border:0}article{background:white;border:1px solid #dbe4eb;border-radius:14px;padding:22px;margin:15px 0;white-space:pre-wrap;overflow-wrap:anywhere}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}svg{width:110px;float:right}#log{max-height:55vh;overflow:auto}#panel{white-space:pre-wrap}@media(max-width:700px){aside{position:static;width:100%;height:auto}aside button{display:inline;width:auto}main{margin:0;padding:20px}}[hidden]{display:none!important}.intro{background:#eaf3f5;border:1px solid #cbdfe4;border-radius:14px;padding:18px;margin:18px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.intro strong{display:block;color:#126d77;margin-bottom:6px}.intro p{margin:0;font-size:14px;line-height:1.55}aside button.active{background:#28536b;border-left:3px solid #42d9e8}body.dark{background:#0b1628;color:#e1edf5}body.dark article,body.dark .intro{background:#142d48;border-color:#34536b}body.dark .intro strong{color:#42d9e8}body.dark input,body.dark textarea,body.dark select{background:#142d48;color:#e1edf5;border-color:#456078}body.dark small{color:#b6cddd}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #42d9e8}button:disabled{opacity:.55}#panel{line-height:1.65}#status{font-size:13px} @media(max-width:700px){.intro{grid-template-columns:1fr}h1{font-size:27px}}
+#brsccs-ring-visual {
+    margin: 20px 0;
+    padding: 22px;
+    border: 1px solid #cbdfe4;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+#brsccs-ring-visual svg {
+    display: block;
+    float: none;
+    width: 100%;
+    max-width: 850px;
+    height: auto;
+    margin: 15px auto;
+}
+
+#brsccs-ring-visual h2 {
+    margin-top: 0;
+    font-size: 22px;
+}
+
+#brsccs-ring-visual .ring-note {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #526b80;
+}
+
+#brsccs-ring-visual .ring-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#brsccs-ring-visual .ring-metric {
+    flex: 1 1 145px;
+    padding: 14px;
+    border: 1px solid #cbdfe4;
+    border-radius: 9px;
+    background: #f5f8fb;
+}
+
+body.dark #brsccs-ring-visual {
+    background: #142d48;
+    border-color: #34536b;
+}
+
+body.dark #brsccs-ring-visual .ring-metric {
+    background: #10243b;
+    border-color: #34536b;
+}
+
+body.dark #brsccs-ring-visual .ring-note {
+    color: #b6cddd;
+}
+
+
+
+
+/* BRSCCS PROFESSIONAL PRESENTATION */
+
+.brsccs-formatted {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+#panel.brsccs-formatted {
+    white-space: normal;
+}
+
+.brsccs-formatted h2,
+.brsccs-formatted h3,
+.brsccs-formatted h4 {
+    margin: 24px 0 12px;
+    line-height: 1.35;
+}
+
+.brsccs-formatted h2 {
+    font-size: 1.4rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #8ca5b655;
+}
+
+.brsccs-formatted h3 {
+    font-size: 1.2rem;
+}
+
+.brsccs-formatted p {
+    margin: 10px 0;
+}
+
+.brsccs-formatted ul,
+.brsccs-formatted ol {
+    padding-left: 25px;
+    margin: 12px 0;
+}
+
+.brsccs-formatted li {
+    padding: 4px 0;
+}
+
+.brsccs-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 18px 0;
+    border: 1px solid #8ca5b655;
+    border-radius: 8px;
+}
+
+.brsccs-formatted table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 300px;
+    font-size: 0.94rem;
+}
+
+.brsccs-formatted th,
+.brsccs-formatted td {
+    padding: 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid #8ca5b655;
+}
+
+.brsccs-formatted th {
+    background: #173e56;
+    color: #ffffff;
+}
+
+.brsccs-formatted tr:nth-child(even) td {
+    background: #7895a510;
+}
+
+.brsccs-response-label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    color: #126d77;
+}
+
+.brsccs-information {
+    padding: 14px 18px;
+    margin: 14px 0;
+    border-left: 3px solid #168b99;
+    background: #168b9910;
+    border-radius: 4px;
+}
+
+.brsccs-metrics {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.brsccs-metric {
+    padding: 16px;
+    border: 1px solid #8ca5b655;
+    border-radius: 8px;
+}
+
+.brsccs-metric strong {
+    display: block;
+    font-size: 1.3rem;
+    margin-bottom: 6px;
+}
+
+.brsccs-metric span {
+    font-size: 0.85rem;
+}
+
+.brsccs-formatted hr {
+    border: 0;
+    border-top: 1px solid #8ca5b655;
+    margin: 24px 0;
+}
+
+body.dark .brsccs-response-label {
+    color: #75d6d6;
+}
+
+body.dark .brsccs-metric {
+    background: #10243b;
+    border-color: #34536b;
+}
+
+body.dark .brsccs-information {
+    background: #168b9925;
+}
+
+@media(max-width: 600px) {
+
+    .brsccs-formatted h2 {
+        font-size: 1.2rem;
+    }
+
+    .brsccs-formatted th,
+    .brsccs-formatted td {
+        padding: 9px;
+    }
+
+    .brsccs-metrics {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+
+.brsccs-project-architecture svg{display:block;float:none;width:100%;height:auto;max-width:900px;margin:16px auto}.brsccs-project-architecture{min-width:0;overflow-wrap:anywhere}
+/* Approved BRSCCS visual identity */
+:root{--sidebar:280px;--ink:#09253a;--teal:#007d87}body{background:#f5f9fb;color:var(--ink);font:15px/1.55 system-ui,sans-serif}aside{width:var(--sidebar);padding:20px 15px;background:linear-gradient(165deg,#031e2b,#082f40);color:#eefaff;overflow-y:auto}aside h2{font-size:28px;margin:0 0 5px}aside p{margin:7px 0;font-size:13px}aside button{padding:8px 12px;border-radius:7px;font-size:14px}aside button.active{background:linear-gradient(90deg,#008d9d,#006473);border-left:3px solid #72f2ee}aside small{color:#b1cbd4}.brand-info h3{font-size:15px;line-height:1.3;margin:8px 0}.side-card{border:1px solid #176174;border-radius:10px;background:#0b3443;padding:10px;margin:12px 0}.side-card h4{margin:0 0 7px;font-size:14px}.side-card ul{padding:0;margin:0;list-style:none;font-size:12px}.side-card li{margin:4px 0}.side-card li:before{content:'✓';color:#59e3d6;margin-right:7px}.side-card a{display:block;color:#e2faff;font-size:13px;margin:8px 0;text-decoration:underline}.side-card a small{display:block;font-size:11px;text-decoration:none}main{margin-left:var(--sidebar);max-width:none;width:calc(100% - var(--sidebar));padding:24px clamp(20px,4vw,70px) 45px;background:radial-gradient(ellipse at 50% 0,#dceff5,transparent 430px)}main>*{max-width:1400px;margin-left:auto;margin-right:auto}.brsccs-hero{text-align:center;position:relative;overflow:hidden;padding:8px 0 15px}.brsccs-hero .brand-mark{float:none;width:78px;height:78px;vertical-align:middle;margin-right:12px}.brand-word{font-size:clamp(32px,4vw,60px);font-weight:850;letter-spacing:-2px;vertical-align:middle}.brand-sub{font-size:clamp(17px,2vw,24px);font-weight:750;margin:4px 0 10px}.brand-tag{display:inline-block;background:#ccebf0;color:#005665;border-radius:30px;padding:6px 18px;font-weight:650}.molecule{position:absolute;width:150px!important;float:none;opacity:.27;top:24px;pointer-events:none}.molecule.left{left:0}.molecule.right{right:0}#heading{text-align:center;font-size:clamp(28px,3vw,44px);margin:12px auto 4px;letter-spacing:-1px}.workspace-sub{text-align:center;font-size:17px;margin:0 auto 15px}.toolbar{gap:12px;justify-content:center;align-items:center}.toolbar button{background:linear-gradient(135deg,#007d83,#005263);font-weight:650;padding:12px 20px;box-shadow:0 3px 9px #00465318}.intro{padding:22px;background:#e9f5f7;border-color:#c5e2e7;gap:22px}.intro strong{font-size:16px;color:#093b4d}.intro p+p{border-left:1px solid #b8dce2;padding-left:20px}#chat>.toolbar select,#chat>.toolbar input{flex:1;min-width:150px;max-width:100%;background:white}#chat textarea{min-height:120px;box-shadow:0 2px 9px #16394c0b}#chat>small{display:block;text-align:center}#chat>.toolbar label{font-size:13px}body.dark main{background:radial-gradient(ellipse at top,#173d4e,transparent 430px)}body.dark .brand-tag{background:#174b59;color:#c5f6f7}body.dark #chat>.toolbar select,body.dark #chat>.toolbar input{background:#142d48}body.dark .intro strong{color:#72e4e8}@media(max-width:1050px){.molecule{display:none}}@media(max-width:700px){aside{position:static;width:100%;height:auto;padding:14px}aside button{display:inline-block;width:auto}main{margin:0;width:100%;padding:18px}.intro p+p{border-left:0;padding-left:0}.brand-word{font-size:36px}.brsccs-hero .brand-mark{width:52px;height:52px}.toolbar button{flex:1}.brand-info{font-size:13px}}
+</style><aside><h2>⬡ BRSCCS</h2><p>FRAMEWORK AS A SERVICE</p><div class="brand-info"><h3>Benzene Ring Secure Cloud Computing Solutions</h3><p>A chemistry-inspired, AI-assisted cybersecurity framework for adaptive cloud security, resilience and governance.</p><div class="side-card"><h4>◈ Key Capabilities</h4><ul><li>Dynamic BOND Security</li><li>Orbital Security Theory</li><li>Adaptive Zero Trust Controls</li><li>Cloud &amp; Hybrid Architectures</li><li>Intelligent Security Recommendations</li><li>Risk, Governance &amp; Implementation</li></ul></div><div class="side-card"><h4>▤ Research &amp; Publications</h4><a href="https://www.researchgate.net/publication/397967016_Benzene_Ring_Secure_Cloud_Computing_Solutions" target="_blank" rel="noopener noreferrer">ResearchGate Article ↗<small>Benzene Ring Secure Cloud Computing Solutions</small></a><a href="https://openaccess.cms-conferences.org/publications/book/979-8-950676-14-7/article/979-8-950676-14-7_190" target="_blank" rel="noopener noreferrer">CMS Conferences Article ↗<small>Read the research publication</small></a></div></div><div id=nav aria-label="Workspaces"></div><small>Research preview · advisory only</small></aside><main><header class="brsccs-hero"><svg class="molecule left" viewBox="0 0 160 140" aria-hidden="true"><g fill="none" stroke="#29a9bb" stroke-width="3"><path d="M80 28 115 48 115 88 80 108 45 88 45 48Z M80 28V8 M115 48l22 -13 M115 88l22 13 M80 108v22 M45 88l-22 13 M45 48L23 35"/></g><g fill="#65c9d5"><circle cx="80" cy="28" r="5"/><circle cx="115" cy="48" r="5"/><circle cx="115" cy="88" r="5"/><circle cx="80" cy="108" r="5"/><circle cx="45" cy="88" r="5"/><circle cx="45" cy="48" r="5"/><circle cx="80" cy="8" r="5"/><circle cx="137" cy="35" r="5"/><circle cx="137" cy="101" r="5"/><circle cx="80" cy="130" r="5"/><circle cx="23" cy="101" r="5"/><circle cx="23" cy="35" r="5"/></g></svg><svg class="molecule right" viewBox="0 0 160 140" aria-hidden="true"><g fill="none" stroke="#29a9bb" stroke-width="3"><path d="M80 28 115 48 115 88 80 108 45 88 45 48Z M80 28V8 M115 48l22 -13 M115 88l22 13 M80 108v22 M45 88l-22 13 M45 48L23 35"/></g><g fill="#65c9d5"><circle cx="80" cy="28" r="5"/><circle cx="115" cy="48" r="5"/><circle cx="115" cy="88" r="5"/><circle cx="80" cy="108" r="5"/><circle cx="45" cy="88" r="5"/><circle cx="45" cy="48" r="5"/><circle cx="80" cy="8" r="5"/><circle cx="137" cy="35" r="5"/><circle cx="137" cy="101" r="5"/><circle cx="80" cy="130" r="5"/><circle cx="23" cy="101" r="5"/><circle cx="23" cy="35" r="5"/></g></svg><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,5 89,27 89,73 50,95 11,73 11,27" fill="none" stroke="#00978e" stroke-width="5"/><circle cx="50" cy="50" r="28" fill="none" stroke="#00978e" stroke-width="4"/></svg><span class="brand-word">BRSCCS</span><div class="brand-sub">Benzene Ring Secure Cloud Computing Solutions</div><div class="brand-tag">Orbital Security · Dynamic BOND · Adaptive Intelligence</div></header><h1 id=heading>Design with intelligence.</h1><p class="workspace-sub">Intelligent security architecture, controls and implementation guidance.</p><div class="toolbar"><button id="theme">Switch theme</button><button id="notify">Update status</button></div><section id="intro" class="intro"></section><section id=chat><div id=log></div><div class=toolbar><select id=mode></select><select id=provider></select><label for="brsccs-custom-service">Other service (optional)</label><input id="brsccs-custom-service" maxlength="500" placeholder="Describe another cybersecurity service"><input id=custom placeholder="Other provider (optional)"></div><textarea id=message placeholder="Describe your business, goals, infrastructure and security needs…"></textarea><div class=toolbar><button id=send>Generate recommendation</button><button id=export>Export Word report</button><button id=reset>New conversation</button></div><small>Recommendations are not live security enforcement or compliance certification.</small></section>
+<section id="brsccs-ring-visual" hidden
+         aria-label="BRSCCS native topology visualization">
+</section>
+<article id=panel hidden></article><div class="toolbar" id="actions" hidden><button id="ask">Ask BRSCCS Assistant</button><button id="report">Export latest report</button></div><p id="status" role="status"></p></main><script>let catalog,history=[],last='',token='';const $=id=>document.getElementById(id);const meta={"Overview": ["Executive command center", "No input to browse; generate a project to populate results.", "Project status and available capabilities."], "AI Assistant": ["Describe business goals and receive BRSCCS intelligent security recommendations.", "Business type, goals, constraints; optionally providers and standards.", "Architecture, executive summary, controls and implementation plan."], "Benzene Ring Concept": ["Learn the original scientific idea and its cybersecurity interpretation.", "None; optionally ask BRSCCS Assistant to explain a concept.", "Conceptual explanation, molecular analogy and limitations."], "Benzene Ring": ["Explore OST and the proposed security topology.", "Optional business requirements or topology constraints.", "Reference control mappings and illustrative ring analysis."], "Dynamic BOND": ["Explore Breakable key, Observation of encrypted data, Non-stop server and Dynamically reconfigurable security.", "Key management, monitoring, availability and change requirements.", "Proposed BOND controls and implementation guidance."], "Architecture": ["Review the shared project architecture recommendation.", "Business goals, workloads, regions and constraints.", "Customer-specific BRSCCS architecture report."], "Clouds": ["Explore the extensible provider reference registry.", "Preferred providers, regions and services; no credentials needed for advisory use.", "Provider recommendations; live adapters are not verified."], "Threats": ["Review cached CISA KEV intelligence and request contextual analysis.", "Optional products, CVEs or business exposure.", "Relevant vulnerability references, not live telemetry."], "Security Controls": ["Combine BOND and OST with established security controls.", "Threats, assets, security objectives and constraints.", "Proposed controls, mappings, tests and rollback guidance."], "Governance": ["Explore security standards and policy recommendations.", "Jurisdiction, industry, applicable standards and risk tolerance.", "Policy and compliance mapping, not certification."], "Research": ["Explore scientific foundations and illustrative graph analysis.", "Optional hypothesis, baseline and evaluation criteria.", "Research proposals and graph checks; no proven security benchmark."], "Implementation": ["Review implementation guidance for the shared project.", "Target environment, constraints, skills and deployment preferences.", "Steps, prerequisites, validation and rollback recommendations."], "Reports": ["Review and export the latest shared project recommendation.", "Generate a recommendation first.", "Downloadable Word report."], "Investor Center": ["Explain the FaaS proposition and research direction.", "None to browse; verified business metrics for investment analysis.", "Corporate overview; projections are not verified."], "User Guide": ["Learn how to use BRSCCS from first request to report export.", "No technical expertise required; authorized workspace access.", "Step-by-step instructions and example prompts."], "Settings": ["Review workspace preferences and runtime limitations.", "Optional theme preference; never share confidential credentials in chat.", "Theme selection and workspace guidance."]};const tabs=Object.keys(meta);let active="AI Assistant";
+
+function add(role,text){
+
+    const article = document.createElement(
+        "article"
+    );
+
+    const label = brsccsElement(
+        "span",
+        role === "BRSCCS"
+            ? "BRSCCS AI Assistant"
+            : role
+    );
+
+    label.className =
+        "brsccs-response-label";
+
+    article.append(label);
+
+    const body = brsccsElement("div");
+
+    if (role === "BRSCCS") {
+
+        brsccsFormat(body, text);
+
+    } else {
+
+        body.textContent = String(text);
+    }
+
+    article.append(body);
+
+    $("log").append(article);
+
+    article.scrollIntoView({
+        block: "nearest"
+    });
+}
+
+
+function renderNativeRing(workspace) {
+
+    const container = $('brsccs-ring-visual');
+
+    if (!container) return;
+
+    const enabled = [
+        'Benzene Ring',
+        'Architecture',
+        'Research'
+    ].includes(workspace);
+
+    container.hidden = !enabled;
+
+    if (!enabled) return;
+
+    container.replaceChildren();
+
+    const title = document.createElement('h2');
+
+    title.textContent = 'BRSCCS Six-Domain Security Topology';
+
+    container.append(title);
+
+    const graph = catalog && catalog.ring;
+
+    if (
+        !graph ||
+        !Array.isArray(graph.nodes) ||
+        !Array.isArray(graph.bonds) ||
+        graph.nodes.length !== 6 ||
+        new Set(graph.nodes).size !== 6
+    ) {
+
+        const unavailable = document.createElement('p');
+
+        unavailable.textContent =
+            'Native topology information is unavailable.';
+
+        container.append(unavailable);
+
+        return;
+    }
+
+    const NS = 'http://www.w3.org/2000/svg';
+
+    function element(name, attributes, content) {
+
+        const node = document.createElementNS(NS, name);
+
+        for (const [key, value] of Object.entries(attributes)) {
+
+            node.setAttribute(key, String(value));
+        }
+
+        if (content !== undefined) {
+
+            node.textContent = String(content);
+        }
+
+        return node;
+    }
+
+    const svg = element('svg', {
+        viewBox: '0 0 800 570',
+        role: 'img',
+        'aria-label': 'Native BRSCCS six-domain security ring'
+    });
+
+    const positions = new Map();
+
+    const cx = 400;
+    const cy = 270;
+    const radius = 190;
+
+    graph.nodes.forEach((name, index) => {
+
+        const angle =
+            -Math.PI / 2 +
+            index * Math.PI * 2 / graph.nodes.length;
+
+        positions.set(name, {
+            x: cx + radius * Math.cos(angle),
+            y: cy + radius * Math.sin(angle)
+        });
+    });
+
+    // Native graph edges.
+
+    for (const bond of graph.bonds) {
+
+        if (!Array.isArray(bond) || bond.length !== 2) continue;
+
+        const a = positions.get(bond[0]);
+        const b = positions.get(bond[1]);
+
+        if (!a || !b) continue;
+
+        svg.append(element('line', {
+            x1: a.x,
+            y1: a.y,
+            x2: b.x,
+            y2: b.y,
+            stroke: '#168b99',
+            'stroke-width': 5,
+            'stroke-linecap': 'round'
+        }));
+    }
+
+    // Central BRSCCS framework.
+
+    svg.append(element('circle', {
+        cx: cx,
+        cy: cy,
+        r: 112,
+        fill: '#126d77',
+        stroke: '#42a5ad',
+        'stroke-width': 3
+    }));
+
+    svg.append(element('text', {
+        x: cx,
+        y: cy - 23,
+        fill: '#ffffff',
+        'font-size': 28,
+        'font-weight': 700,
+        'text-anchor': 'middle'
+    }, 'BRSCCS'));
+
+    svg.append(element('text', {
+        x: cx,
+        y: cy + 9,
+        fill: '#ffffff',
+        'font-size': 19,
+        'text-anchor': 'middle'
+    }, 'Dynamic BOND'));
+
+    svg.append(element('text', {
+        x: cx,
+        y: cy + 35,
+        fill: '#d8f3f5',
+        'font-size': 15,
+        'text-anchor': 'middle'
+    }, 'Orbital Security Theory'));
+
+    const descriptions = {
+        Identity: 'Access and trust',
+        Network: 'Secure connectivity',
+        Data: 'Information protection',
+        Workloads: 'Application security',
+        Monitoring: 'Detection and audit',
+        Recovery: 'Continuity and recovery'
+    };
+
+    // Native graph nodes.
+
+    for (const name of graph.nodes) {
+
+        const p = positions.get(name);
+
+        svg.append(element('rect', {
+            x: p.x - 87,
+            y: p.y - 35,
+            width: 174,
+            height: 70,
+            rx: 12,
+            fill: '#173c56',
+            stroke: '#42a5ad',
+            'stroke-width': 2
+        }));
+
+        svg.append(element('text', {
+            x: p.x,
+            y: p.y - 5,
+            fill: '#ffffff',
+            'font-size': 19,
+            'font-weight': 600,
+            'text-anchor': 'middle'
+        }, name));
+
+        svg.append(element('text', {
+            x: p.x,
+            y: p.y + 17,
+            fill: '#d8eaf4',
+            'font-size': 12,
+            'text-anchor': 'middle'
+        }, descriptions[name] || 'Security domain'));
+    }
+
+    container.append(svg);
+
+    const metrics = document.createElement('div');
+
+    metrics.className = 'ring-metrics';
+
+    const values = [
+        ['Security domains', graph.nodes.length],
+        ['Native relationships', graph.bonds.length],
+        ['Graph connectivity',
+            graph.connected ? 'Connected' : 'Disconnected'],
+        ['Single-node removal',
+            graph.single_node_failure_connected
+                ? 'Remains connected'
+                : 'Not verified']
+    ];
+
+    for (const [label, value] of values) {
+
+        const item = document.createElement('div');
+
+        item.className = 'ring-metric';
+
+        const heading = document.createElement('strong');
+
+        heading.textContent = label;
+
+        const detail = document.createElement('p');
+
+        detail.textContent = String(value);
+
+        item.append(heading, detail);
+
+        metrics.append(item);
+    }
+
+    container.append(metrics);
+
+    const warning = document.createElement('p');
+
+    warning.className = 'ring-note';
+
+    warning.textContent =
+        graph.warning ||
+        'Graph connectivity alone does not establish security or availability.';
+
+    container.append(warning);
+
+    const scope = document.createElement('p');
+
+    scope.className = 'ring-note';
+
+    scope.textContent =
+        'Native reference topology. This visualization does not represent ' +
+        'deployed infrastructure or a complete customer-specific architecture.';
+
+    container.append(scope);
+}
+
+
+
+function brsccsElement(tag, value) {
+
+    const element = document.createElement(tag);
+
+    if (value !== undefined) {
+        element.textContent = String(value);
+    }
+
+    return element;
+}
+
+function brsccsInline(parent, value) {
+
+    const parts = String(value).split(
+        /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g
+    );
+
+    for (const part of parts) {
+
+        if (
+            part.startsWith("**") &&
+            part.endsWith("**")
+        ) {
+
+            parent.append(
+                brsccsElement(
+                    "strong",
+                    part.slice(2, -2)
+                )
+            );
+
+        } else if (
+            part.startsWith("`") &&
+            part.endsWith("`")
+        ) {
+
+            parent.append(
+                document.createTextNode(
+                    part.slice(1, -1)
+                )
+            );
+
+        } else if (
+            part.startsWith("*") &&
+            part.endsWith("*")
+        ) {
+
+            parent.append(
+                brsccsElement(
+                    "em",
+                    part.slice(1, -1)
+                )
+            );
+
+        } else {
+
+            parent.append(
+                document.createTextNode(part)
+            );
+        }
+    }
+}
+
+function brsccsNotice(parent, message) {
+
+    const notice = brsccsElement(
+        "div",
+        message
+    );
+
+    notice.className = "brsccs-information";
+
+    parent.append(notice);
+}
+
+function brsccsFriendlyLabel(key) {
+
+    return String(key)
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/[_-]/g, " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function brsccsInternalField(key) {
+
+    const normalized = String(key)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+    return [
+        "apikey",
+        "accesstoken",
+        "authorization",
+        "secret",
+        "password",
+        "credentials",
+        "systemprompt",
+        "toolcalls",
+        "toolcallid",
+        "internaltool",
+        "modelid",
+        "debug",
+        "stacktrace",
+        "traceback"
+    ].includes(normalized);
+}
+
+function brsccsRenderStructured(
+    parent,
+    value,
+    depth = 0
+) {
+
+    if (depth > 10) {
+
+        brsccsNotice(
+            parent,
+            "Additional nested details are not displayed."
+        );
+
+        return;
+    }
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+
+        parent.append(
+            brsccsElement("span", "Not available")
+        );
+
+        return;
+    }
+
+    if (Array.isArray(value)) {
+
+        const list = brsccsElement("ul");
+
+        for (const item of value.slice(0, 480)) {
+
+            const li = brsccsElement("li");
+
+            brsccsRenderStructured(
+                li,
+                item,
+                depth + 1
+            );
+
+            list.append(li);
+        }
+
+        parent.append(list);
+
+        if (value.length > 200) {
+
+            brsccsNotice(
+                parent,
+                "Additional records are not displayed."
+            );
+        }
+
+        return;
+    }
+
+    if (typeof value === "object") {
+
+        const wrapper = brsccsElement("div");
+        wrapper.className = "brsccs-table-wrapper";
+
+        const table = brsccsElement("table");
+        const thead = brsccsElement("thead");
+        const tbody = brsccsElement("tbody");
+
+        const header = brsccsElement("tr");
+
+        header.append(
+            brsccsElement("th", "Category"),
+            brsccsElement("th", "Details")
+        );
+
+        thead.append(header);
+
+        const entries = Object.entries(value)
+            .filter(
+                ([key]) => !brsccsInternalField(key)
+            );
+
+        for (const [key, item] of entries.slice(0, 200)) {
+
+            const row = brsccsElement("tr");
+
+            const heading = brsccsElement(
+                "td",
+                brsccsFriendlyLabel(key)
+            );
+
+            const detail = brsccsElement("td");
+
+            brsccsRenderStructured(
+                detail,
+                item,
+                depth + 1
+            );
+
+            row.append(heading, detail);
+
+            tbody.append(row);
+        }
+
+        table.append(thead, tbody);
+
+        wrapper.append(table);
+        parent.append(wrapper);
+
+        return;
+    }
+
+    parent.append(
+        brsccsElement(
+            "span",
+            typeof value === "boolean"
+                ? (value ? "Yes" : "No")
+                : String(value)
+        )
+    );
+}
+
+function brsccsRenderGraph(parent, graph) {
+
+    if (
+        !graph ||
+        !Array.isArray(graph.nodes)
+    ) {
+
+        brsccsNotice(
+            parent,
+            "Topology information is unavailable."
+        );
+
+        return;
+    }
+
+    const metrics = brsccsElement("div");
+
+    metrics.className = "brsccs-metrics";
+
+    const values = [
+        [
+            "Security domains",
+            graph.nodes.length
+        ],
+        [
+            "Security relationships",
+            (graph.bonds || []).length
+        ],
+        [
+            "Graph connected",
+            graph.connected === true
+                ? "Yes"
+                : graph.connected === false
+                    ? "No"
+                    : "Not evaluated"
+        ],
+        [
+            "Single-domain removal connectivity",
+            graph.single_node_failure_connected === true
+                ? "Yes"
+                : graph.single_node_failure_connected === false
+                    ? "No"
+                    : "Not evaluated"
+        ]
+    ];
+
+    for (const [label, value] of values) {
+
+        const item = brsccsElement("div");
+
+        item.className = "brsccs-metric";
+
+        item.append(
+            brsccsElement("strong", value),
+            brsccsElement("span", label)
+        );
+
+        metrics.append(item);
+    }
+
+    parent.append(metrics);
+
+    parent.append(
+        brsccsElement(
+            "h3",
+            "Security domain relationships"
+        )
+    );
+
+    const list = brsccsElement("ul");
+
+    for (const relationship of graph.bonds || []) {
+
+        if (Array.isArray(relationship)) {
+
+            list.append(
+                brsccsElement(
+                    "li",
+                    relationship.join(" — ")
+                )
+            );
+        }
+    }
+
+    parent.append(list);
+
+    if (graph.warning) {
+
+        brsccsNotice(
+            parent,
+            graph.warning
+        );
+    }
+}
+
+
+function brsccsArchitecture(parent, raw) {
+  const fail=()=>brsccsNotice(parent,"Architecture visualization could not be validated. Ask the assistant to regenerate the design.");
+  let d; try { d=JSON.parse(raw); } catch (_) { return fail(); }
+  const short=(v,n)=>typeof v==='string' && v.trim().length>0 && v.length<=n;
+  if (!d || !short(d.title,100) || !Array.isArray(d.nodes) || !Array.isArray(d.edges) || d.nodes.length<1 || d.nodes.length>120 || d.edges.length>480) return fail();
+  const ids=new Set();
+  for(const n of d.nodes){
+    if(!n || !short(n.id,40) || !/^[A-Za-z0-9_-]+$/.test(n.id) || ids.has(n.id) || !short(n.label,60) || !short(n.zone,60) || !Array.isArray(n.controls) || n.controls.length>8 || !n.controls.every(c=>short(c,50))) return fail();
+    ids.add(n.id);
+  }
+  for(const e of d.edges) if(!e || !ids.has(e.from) || !ids.has(e.to) || e.from===e.to || !short(e.label,60)) return fail();
+  const section=brsccsElement('section'); section.className='brsccs-project-architecture';
+  section.append(brsccsElement('h3',d.title));
+  brsccsNotice(section,'Proposed customer architecture — not a verified deployment. Arrows indicate proposed directional relationships.');
+  const ns='http://www.w3.org/2000/svg';
+  const el=(tag,attrs,text)=>{const x=document.createElementNS(ns,tag); for(const [k,v] of Object.entries(attrs)) x.setAttribute(k,String(v)); if(text!==undefined)x.textContent=text; return x;};
+  const zones=[...new Set(d.nodes.map(n=>n.zone))];
+  const width=900, positions=new Map(); let y=20;
+  const svg=el('svg',{role:'img','aria-label':d.title});
+  const bg=el('g',{}), links=el('g',{}), boxes=el('g',{}); svg.append(bg,links,boxes);
+  for(const zone of zones){
+    const nodes=d.nodes.filter(n=>n.zone===zone), rows=Math.ceil(nodes.length/3), height=rows*105+55;
+    bg.append(el('rect',{x:10,y,width:880,height,rx:10,fill:'#7895a5', 'fill-opacity':0.09,stroke:'#7895a5','stroke-dasharray':'6 4'}));
+    bg.append(el('text',{x:25,y:y+24,fill:'currentColor','font-size':15,'font-weight':'bold'},zone));
+    nodes.forEach((n,i)=>{const x=35+(i%3)*290, yy=y+40+Math.floor(i/3)*105; positions.set(n.id,{x:x+125,y:yy+35}); boxes.append(el('rect',{x,y:yy,width:250,height:70,rx:8,fill:'#173e56',stroke:'#4a98a5'})); const words=n.label.match(/.{1,29}(?:\s|$)|.{1,29}/g)||[n.label]; words.slice(0,3).forEach((s,j)=>boxes.append(el('text',{x:x+125,y:yy+20+j*16,'text-anchor':'middle',fill:'#fff','font-size':13},s.trim())));});
+    y+=height+25;
+  }
+  d.edges.forEach((e,i)=>{const a=positions.get(e.from),b=positions.get(e.to),dx=b.x-a.x,dy=b.y-a.y; const scale=Math.min(dx?125/Math.abs(dx):Infinity,dy?35/Math.abs(dy):Infinity); const x1=a.x+dx*scale,y1=a.y+dy*scale,x2=b.x-dx*scale,y2=b.y-dy*scale; const angle=Math.atan2(y2-y1,x2-x1); links.append(el('line',{x1,y1,x2,y2,stroke:'#168b99','stroke-width':2})); links.append(el('polygon',{points:`${x2},${y2} ${x2-11*Math.cos(angle-.45)},${y2-11*Math.sin(angle-.45)} ${x2-11*Math.cos(angle+.45)},${y2-11*Math.sin(angle+.45)}`,fill:'#168b99'}));});
+  svg.setAttribute('viewBox',`0 0 ${width} ${y}`); section.append(svg);
+  section.append(brsccsElement('h4','Security controls by component'));
+  brsccsRenderStructured(section,d.nodes.map(n=>({Component:n.label,Boundary:n.zone,Controls:n.controls})));
+  section.append(brsccsElement('h4','Directional relationships'));
+  const names=new Map(d.nodes.map(n=>[n.id,n.label]));
+  brsccsRenderStructured(section,d.edges.map(e=>({Source:names.get(e.from),Destination:names.get(e.to),Purpose:e.label})));
+  parent.append(section);
+}
+
+
+async function brsccsReportImage(text){
+ const fence=String.fromCharCode(96).repeat(3);
+ if(!text.includes(fence+'brsccs-architecture')) return '';
+ const host=document.createElement('div'); brsccsFormat(host,text);
+ const svg=host.querySelector('.brsccs-project-architecture svg');
+ if(!svg) throw Error('Diagram unavailable');
+ const clone=svg.cloneNode(true); clone.setAttribute('xmlns','http://www.w3.org/2000/svg'); clone.setAttribute('color','#173e56');
+ const v=clone.getAttribute('viewBox').split(/\s+/).map(Number); const scale=Math.min(2,2400/v[2],6000/v[3],Math.sqrt(12000000/(v[2]*v[3])));
+ const w=Math.floor(v[2]*scale), h=Math.floor(v[3]*scale); clone.setAttribute('width',w); clone.setAttribute('height',h);
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'}));
+ try{const img=new Image(); img.src=url; await img.decode(); const c=document.createElement('canvas'); c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);return c.toDataURL('image/png').split(',')[1];}finally{URL.revokeObjectURL(url);}
+}
+
+function brsccsFormat(parent, content) {
+
+    parent.replaceChildren();
+
+    parent.classList.add("brsccs-formatted");
+
+    if (
+        content !== null &&
+        typeof content === "object"
+    ) {
+
+        brsccsRenderStructured(
+            parent,
+            content
+        );
+
+        return;
+    }
+
+    const text = String(
+        content || ""
+    ).trim();
+
+    if (!text) {
+        return;
+    }
+
+    // Parse complete structured responses.
+
+    if (
+        text.startsWith("{") ||
+        text.startsWith("[")
+    ) {
+
+        try {
+
+            const structured = JSON.parse(text);
+
+            brsccsRenderStructured(
+                parent,
+                structured
+            );
+
+            return;
+
+        } catch (_) {
+
+            // Continue with ordinary text handling.
+        }
+    }
+
+    const lines = text.split(/\r?\n/);
+
+    let i = 0;
+
+    while (i < lines.length) {
+
+        const line = lines[i].trim();
+
+        if (!line) {
+
+            i++;
+
+            continue;
+        }
+
+        // Handle fenced content without exposing raw
+        // JSON or Mermaid source in ordinary output.
+
+        if (line.startsWith("```")) {
+
+            const language = line
+                .slice(3)
+                .trim()
+                .toLowerCase();
+
+            const block = [];
+
+            i++;
+
+            while (
+                i < lines.length &&
+                !lines[i].trim().startsWith("```")
+            ) {
+
+                block.push(lines[i]);
+
+                i++;
+            }
+
+            if (i < lines.length) {
+                i++;
+            }
+
+            const rawBlock = block.join("\n");
+            if (language === "brsccs-architecture") { brsccsArchitecture(parent, rawBlock); continue; }
+
+            if (
+                language === "json" ||
+                (
+                    !language &&
+                    /^[\[{]/.test(rawBlock.trim())
+                )
+            ) {
+
+                try {
+
+                    brsccsRenderStructured(
+                        parent,
+                        JSON.parse(rawBlock)
+                    );
+
+                } catch (_) {
+
+                    brsccsNotice(
+                        parent,
+                        "Structured information could not be displayed."
+                    );
+                }
+
+            } else if (
+                language === "mermaid" ||
+                /^\s*(graph|flowchart|sequenceDiagram|classDiagram)\b/
+                    .test(rawBlock)
+            ) {
+
+                const diagram = brsccsElement("section");
+
+                diagram.className =
+                    "brsccs-customer-diagram-pending";
+
+                diagram.append(
+                    brsccsElement(
+                        "h3",
+                        "Architecture visualization"
+                    )
+                );
+
+                brsccsNotice(
+                    diagram,
+                    "The architecture recommendation includes " +
+                    "a diagram specification. Visual rendering " +
+                    "is not available in this preview."
+                );
+
+                parent.append(diagram);
+
+            } else {
+
+                brsccsNotice(
+                    parent,
+                    "Technical implementation content is " +
+                    "available in the underlying recommendation."
+                );
+            }
+
+            continue;
+        }
+
+        // Markdown headings.
+
+        const heading = line.match(
+            /^(#{1,6})\s+(.+)$/
+        );
+
+        if (heading) {
+
+            const level = Math.min(
+                4,
+                heading[1].length + 1
+            );
+
+            const node = brsccsElement(
+                "h" + level
+            );
+
+            brsccsInline(
+                node,
+                heading[2]
+            );
+
+            parent.append(node);
+
+            i++;
+
+            continue;
+        }
+
+        // Horizontal separators.
+
+        if (/^([-*_])\1{2,}$/.test(line)) {
+
+            parent.append(
+                brsccsElement("hr")
+            );
+
+            i++;
+
+            continue;
+        }
+
+        // Markdown tables.
+
+        if (
+            line.includes("|") &&
+            i + 1 < lines.length &&
+            /^\s*\|?[\s:|-]+\|?\s*$/
+                .test(lines[i + 1]) &&
+            lines[i + 1].includes("-")
+        ) {
+
+            const splitRow = value => value
+                .trim()
+                .replace(/^\|/, "")
+                .replace(/\|$/, "")
+                .split("|")
+                .map(cell => cell.trim());
+
+            const wrapper = brsccsElement("div");
+
+            wrapper.className =
+                "brsccs-table-wrapper";
+
+            const table = brsccsElement("table");
+            const thead = brsccsElement("thead");
+            const tbody = brsccsElement("tbody");
+            const header = brsccsElement("tr");
+
+            for (const cell of splitRow(line)) {
+
+                const th = brsccsElement("th");
+
+                brsccsInline(th, cell);
+
+                header.append(th);
+            }
+
+            thead.append(header);
+
+            i += 2;
+
+            while (
+                i < lines.length &&
+                lines[i].trim() &&
+                lines[i].includes("|")
+            ) {
+
+                const row = brsccsElement("tr");
+
+                for (
+                    const cell of splitRow(lines[i])
+                ) {
+
+                    const td = brsccsElement("td");
+
+                    brsccsInline(td, cell);
+
+                    row.append(td);
+                }
+
+                tbody.append(row);
+
+                i++;
+            }
+
+            table.append(thead, tbody);
+
+            wrapper.append(table);
+
+            parent.append(wrapper);
+
+            continue;
+        }
+
+        // Ordered and unordered lists.
+
+        if (/^([-*+]|\d+\.)\s+/.test(line)) {
+
+            const ordered = /^\d+\.\s+/
+                .test(line);
+
+            const list = brsccsElement(
+                ordered ? "ol" : "ul"
+            );
+
+            const pattern = ordered
+                ? /^\d+\.\s+/
+                : /^[-*+]\s+/;
+
+            while (
+                i < lines.length &&
+                pattern.test(lines[i].trim())
+            ) {
+
+                const li = brsccsElement("li");
+
+                brsccsInline(
+                    li,
+                    lines[i]
+                        .trim()
+                        .replace(pattern, "")
+                );
+
+                list.append(li);
+
+                i++;
+            }
+
+            parent.append(list);
+
+            continue;
+        }
+
+        // Ordinary paragraphs.
+
+        const paragraph = brsccsElement("p");
+
+        brsccsInline(
+            paragraph,
+            line
+        );
+
+        parent.append(paragraph);
+
+        i++;
+    }
+}
+
+
+function show(t){active=t;$('heading').textContent=t;$('chat').hidden=t!=='AI Assistant';$('panel').hidden=t==='AI Assistant';$('actions').hidden=t==='AI Assistant';$('report').hidden=t!=='Reports';for(const b of $('nav').children){b.classList.toggle('active',b.textContent===t);b.setAttribute('aria-current',b.textContent===t?'page':'false')} $('intro').replaceChildren();meta[t].forEach((v,i)=>{let p=document.createElement('p'),s=document.createElement('strong');s.textContent=['Overview','What we need from you','Expected results'][i];p.append(s,document.createTextNode(v));$('intro').append(p)});let c=catalog||{};let controls=(c.controls||[]).map(x=>x.join(' — ')).join('\n\n');let project=last||'No project generated yet. Open AI Assistant to begin.';let views={
+'Overview':'BRSCCS | Framework as a Service\n\nIntelligent Security Workspace. '+(last?'One current recommendation available.':'No current recommendation.')+'\nCloud execution: not enabled. Security posture: not measured.',
+'Benzene Ring Concept':'THE ORIGINAL IDEA\nBRSCCS applies molecular orbital and valence bond theory as inspiration for adaptive multicloud security. Benzene is a planar six-carbon ring with delocalized electrons. Resonance describes its electronic structure, not literal switching between bonds.\n\nORBITAL SECURITY THEORY (OST)\nOrbital overlap inspires complementary controls; delocalization inspires distributed capabilities; planar geometry inspires explicit topology. Resonance inspires alternative validated configurations. Electron is the proposed unified data integration framework.\n\nBOND\nBreakable key; Observation of encrypted data; Non-stop server; Dynamically reconfigurable security.\n\nThese are research concepts, not guarantees of protection. Proposed computational mappings must be tested against established controls. Source: My Thoughts.docx, pages 1–3.',
+'Benzene Ring':controls+'\n\nIllustrative topology analysis:\n'+'',
+'Dynamic BOND':(c.controls||[]).slice(0,4).map(x=>x.join(' — ')).join('\n\n'),
+'Architecture':project,'Clouds':(c.providers||[]).join(' · ')+'\nCustom provider names accepted; live adapters not yet verified.',
+'Threats':'BRSCCS provides contextual CISA KEV intelligence when retrieved. Use Update status to inspect retrieval status.',
+'Security Controls':controls+'\n\nCurrent project:\n'+project,'Governance':Object.entries(c.standards||{}).map(x=>x.join(' — ')).join('\n')+'\n\nCurrent project:\n'+project,
+'Research':'Scientific foundations: OST, molecular orbital theory, valence bond theory and BOND. Formal equations and comparative experiments remain pending.\n\nIllustrative graph checks:\n'+'',
+'Implementation':project,'Reports':project,'Investor Center':'B2B subscription-based FaaS concept. Original research proposes adaptive security and multicloud interoperability. Performance, market and financial projections are not independently verified.',
+'User Guide':'1. Open AI Assistant.\n2. Select Automatic recommendation or a specific service from the dropdown.\n3. Select a cloud preference or enter a custom provider.\n4. Describe your business, assets, goals, jurisdictions and constraints. Do not enter secrets.\n5. Generate a recommendation and enter the workspace token when prompted.\n6. Ask follow-up questions to refine the same project.\n7. Review Architecture, Security Controls, Governance and Implementation. These currently display the shared full report.\n8. Open Reports to export Word.\n9. Use New conversation to clear the current browser project.\n\nExample: Design a ransomware-resilient architecture for a healthcare company using hybrid cloud. Explain BOND, OST, implementation and testing.\n\nThis preview provides advice only. Validate recommendations before deployment.',
+'Settings':'Use Switch theme to change appearance. Manage your workspace preferences. Never share passwords, access keys or confidential credentials in the assistant. This preview has no live cloud execution or tenant administration.'};
+
+const customerPanel = $("panel");
+
+brsccsFormat(
+    customerPanel,
+    views[t] || ""
+);
+
+if (
+    t === "Benzene Ring" ||
+    t === "Research"
+) {
+
+    brsccsRenderGraph(
+        customerPanel,
+        c.ring
+    );
+}
+
+renderNativeRing(t)
+
+}
+async function init(){catalog=await fetch('/catalog').then(r=>r.json());for(let t of tabs){let b=document.createElement('button');b.textContent=t;b.onclick=()=>show(t);$('nav').append(b)}for(let [id,values] of [['mode',catalog.modes],['provider',['Automatic',...catalog.providers]]])for(let v of values){let o=document.createElement('option');o.textContent=v;$(id).append(o)}show('AI Assistant')}function headers(){if(!token)token=prompt('Enter your authorized workspace access code')||'';return {'Content-Type':'application/json','Authorization':'Bearer '+token}}$('send').onclick=async()=>{let message=$('message').value.trim();if(!message)return;let b=$('send');b.disabled=true;add('You',message);try{let r=await fetch('/chat',{method:'POST',headers:headers(),body:JSON.stringify({message,mode:($('brsccs-custom-service').value.trim() || $('mode').value),provider:$('custom').value||$('provider').value,history:history.slice(-20)})});if(!r.ok)throw Error('Request failed: '+r.status);last=(await r.json()).answer;add('BRSCCS',last);history.push({role:'user',content:message},{role:'assistant',content:last});$('message').value=''}catch(e){add('BRSCCS Support','Unable to complete this request. Please verify your workspace access and try again.');if(e.message.includes('401'))token=''}finally{b.disabled=false}};$('reset').onclick=()=>{history=[];last='';$('log').replaceChildren();show('AI Assistant')};$('export').onclick=async()=>{if(!last)return;const snapshot=last;const button=$('export');button.disabled=true;try{const diagram_png=await brsccsReportImage(snapshot);const r=await fetch('/export',{method:'POST',headers:headers(),body:JSON.stringify({text:snapshot,diagram_png})});if(!r.ok)throw Error('Report unavailable');const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='BRSCCS_Report.docx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){alert('Unable to prepare the report. Please try again.')}finally{button.disabled=false}};$('theme').onclick=()=>document.body.classList.toggle('dark');$('ask').onclick=()=>{let t=active;show('AI Assistant');$('message').value='Help me with '+t+': ';$('message').focus()};$('report').onclick=()=>$('export').click();$('notify').onclick=async()=>{try{let r=await fetch('/update-status');if(!r.ok)throw Error('Unavailable');let d=await r.json();$('status').textContent='Intelligence cache: '+d.status+(d.retrieved?' · '+d.retrieved:'')}catch(e){$('status').textContent='Update status unavailable'}};init().catch(()=>{$('status').textContent='Workspace information is temporarily unavailable.'})</script></html>
