@@ -1,16 +1,30 @@
 {
   "space": "raymuz/BRSCCS",
-  "revision": "835fcf32db4df5b71fa771810cfc86dd97cc505f",
+  "revision": "658203bc8d423149e7d45f06dd83808f8e62bc56",
+  "repository": "Raymuz/BRSCCS",
+  "branch": "main",
+  "previous_commit": "ef5098875d2d9720b058c77470818902e3cadea1",
   "sha256": {
-    ".dockerignore": "7af2e43cf64d435ff143d0b8e3980f9cb1c21de583c23b2682b4e3afd5e1c1cd",
-    ".gitattributes": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
-    "Dockerfile": "cf1951f0d9c96758ceeb5621df5d03f7c8828c99f1c856586a3de56e479ec7d7",
-    "README.md": "d134209706b3fdd9d3a4c796000d1b5b03bbbfa142347c76882f479827cc4e86",
-    "app.py": "e893dd53c6986039c09db3241518d24f0b1d5ee1790c523a825e143cde0015bb",
+    "app.py": "c125eda4d7c275d23daf77b875ed6f26f4357e2d7f48f7ce071d25fc3f9ca2b9",
+    "index.html": "0da81035b95245b426065da81c31326ef97dba0480d7cffadaf66ca896b87df3",
+    "Dockerfile": "329f0142681d1db3b3566520cc569f8e4a99a3a5d31ac0cf6a41bdb964b013e7",
+    "requirements.txt": "fe3978264d6e3364818e20c12bb9952ab3967b6fc685dc51b70b4881ba5f0bd3",
+    "requirements.lock.txt": "c764fc5cc2face1defd6cdce1be6da53a501e519abb8bb7cfa0bc2ef3d6d6b9b",
+    "report_engine.py": "6920ff04f057781caef93b55e5021ff48da07e9db3b40752845b9a00f242d795",
+    "technology_seed.json": "41dacd675933e086e30c4f00e95006f324ebc55239e0a63167fe2176a30617f9",
     "foundation.txt": "ae300692cde271d937952e9d7b6cbb945884deebad1fe258783591a895d09f94",
-    "index.html": "55d4ea9794e86c3143ecaf5640af31b8f75039d204caab3700d0b04218f6535b",
-    "requirements.lock.txt": "f4d2aadf693dedce54d06be724cf644002dcf277fc35b502ad0c24e2314cfd39",
-    "requirements.txt": "2a8bd4c8f58aafe5ba22b141397f63b65f2204335d4513279a0a3e26f5af8a43",
-    "technology_seed.json": "41dacd675933e086e30c4f00e95006f324ebc55239e0a63167fe2176a30617f9"
-  }
+    "README.md": "d134209706b3fdd9d3a4c796000d1b5b03bbbfa142347c76882f479827cc4e86",
+    "intelligence_store.py": "6fb3d2009a185a7380c04d0982881ad92578fa8fcd4fc3301b5870b8a00dc32e",
+    "icon_engine.py": "b7960597342688baf9e6b072f3f99b838821d6d5a176084c38538d28e43091b7",
+    "bucket_sync.py": "e645f3262a2f93f9cbf909ac3978aff5031f79957ec1ce172e03ad3a2f99b7be"
+  },
+  "excluded": [
+    "icon_seeds/azure-official-icons-v2.json"
+  ],
+  "decision": "PREPARED",
+  "limitations": [
+    "Vendor asset redistribution rights not verified; icon seed excluded from public sync.",
+    "Production bucket restart recovery and broader intelligence coverage not established.",
+    "Technology interoperability not independently verified."
+  ]
 }

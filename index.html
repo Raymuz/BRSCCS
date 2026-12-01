@@ -834,41 +834,26 @@ function brsccsRenderGraph(parent, graph) {
 }
 
 
-function brsccsArchitecture(parent, raw) {
-  const fail=()=>brsccsNotice(parent,"Architecture visualization could not be validated. Ask the assistant to regenerate the design.");
-  let d; try { d=JSON.parse(raw); } catch (_) { return fail(); }
-  const short=(v,n)=>typeof v==='string' && v.trim().length>0 && v.length<=n;
-  if (!d || !short(d.title,100) || !Array.isArray(d.nodes) || !Array.isArray(d.edges) || d.nodes.length<1 || d.nodes.length>120 || d.edges.length>480) return fail();
-  const ids=new Set();
-  for(const n of d.nodes){
-    if(!n || !short(n.id,40) || !/^[A-Za-z0-9_-]+$/.test(n.id) || ids.has(n.id) || !short(n.label,60) || !short(n.zone,60) || !Array.isArray(n.controls) || n.controls.length>8 || !n.controls.every(c=>short(c,50))) return fail();
-    ids.add(n.id);
-  }
-  for(const e of d.edges) if(!e || !ids.has(e.from) || !ids.has(e.to) || e.from===e.to || !short(e.label,60)) return fail();
-  const section=brsccsElement('section'); section.className='brsccs-project-architecture';
-  section.append(brsccsElement('h3',d.title));
-  brsccsNotice(section,'Proposed customer architecture — not a verified deployment. Arrows indicate proposed directional relationships.');
-  const ns='http://www.w3.org/2000/svg';
-  const el=(tag,attrs,text)=>{const x=document.createElementNS(ns,tag); for(const [k,v] of Object.entries(attrs)) x.setAttribute(k,String(v)); if(text!==undefined)x.textContent=text; return x;};
-  const zones=[...new Set(d.nodes.map(n=>n.zone))];
-  const width=900, positions=new Map(); let y=20;
-  const svg=el('svg',{role:'img','aria-label':d.title});
-  const bg=el('g',{}), links=el('g',{}), boxes=el('g',{}); svg.append(bg,links,boxes);
-  for(const zone of zones){
-    const nodes=d.nodes.filter(n=>n.zone===zone), rows=Math.ceil(nodes.length/3), height=rows*105+55;
-    bg.append(el('rect',{x:10,y,width:880,height,rx:10,fill:'#7895a5', 'fill-opacity':0.09,stroke:'#7895a5','stroke-dasharray':'6 4'}));
-    bg.append(el('text',{x:25,y:y+24,fill:'currentColor','font-size':15,'font-weight':'bold'},zone));
-    nodes.forEach((n,i)=>{const x=35+(i%3)*290, yy=y+40+Math.floor(i/3)*105; positions.set(n.id,{x:x+125,y:yy+35}); boxes.append(el('rect',{x,y:yy,width:250,height:70,rx:8,fill:'#173e56',stroke:'#4a98a5'})); const words=n.label.match(/.{1,29}(?:\s|$)|.{1,29}/g)||[n.label]; words.slice(0,3).forEach((s,j)=>boxes.append(el('text',{x:x+125,y:yy+20+j*16,'text-anchor':'middle',fill:'#fff','font-size':13},s.trim())));});
-    y+=height+25;
-  }
-  d.edges.forEach((e,i)=>{const a=positions.get(e.from),b=positions.get(e.to),dx=b.x-a.x,dy=b.y-a.y; const scale=Math.min(dx?125/Math.abs(dx):Infinity,dy?35/Math.abs(dy):Infinity); const x1=a.x+dx*scale,y1=a.y+dy*scale,x2=b.x-dx*scale,y2=b.y-dy*scale; const angle=Math.atan2(y2-y1,x2-x1); links.append(el('line',{x1,y1,x2,y2,stroke:'#168b99','stroke-width':2})); links.append(el('polygon',{points:`${x2},${y2} ${x2-11*Math.cos(angle-.45)},${y2-11*Math.sin(angle-.45)} ${x2-11*Math.cos(angle+.45)},${y2-11*Math.sin(angle+.45)}`,fill:'#168b99'}));});
-  svg.setAttribute('viewBox',`0 0 ${width} ${y}`); section.append(svg);
-  section.append(brsccsElement('h4','Security controls by component'));
-  brsccsRenderStructured(section,d.nodes.map(n=>({Component:n.label,Boundary:n.zone,Controls:n.controls})));
-  section.append(brsccsElement('h4','Directional relationships'));
-  const names=new Map(d.nodes.map(n=>[n.id,n.label]));
-  brsccsRenderStructured(section,d.edges.map(e=>({Source:names.get(e.from),Destination:names.get(e.to),Purpose:e.label})));
-  parent.append(section);
+// Replace only the conventional architecture renderer; ring wrapper remains intact.
+function brsccsArchitecture(parent,raw){
+ let d;try{d=JSON.parse(raw)}catch{return brsccsNotice(parent,'Architecture data unavailable.')}
+ if(!Array.isArray(d.nodes)||!Array.isArray(d.edges)||!d.nodes.length||d.nodes.length>120||d.edges.length>480)return brsccsNotice(parent,'Invalid architecture data.');
+ const ids=new Set(d.nodes.map(n=>n.id));if(ids.size!==d.nodes.length||d.edges.some(e=>!ids.has(e.from)||!ids.has(e.to)))return brsccsNotice(parent,'Invalid architecture relationships.');
+ const section=brsccsElement('section');section.className='brsccs-project-architecture';section.append(brsccsElement('h3',d.title||'Enterprise architecture'));
+ brsccsNotice(section,'Proposed architecture · Authorized vendor icons where available; generic engineering symbols otherwise · Select a component for details.');
+ const ns='http://www.w3.org/2000/svg', E=(t,a={},s)=>{let e=document.createElementNS(ns,t);for(let [k,v] of Object.entries(a))e.setAttribute(k,v);if(s!==undefined)e.textContent=s;return e;};
+ const groups=new Map();for(let n of d.nodes){let p=n.provider||'Shared / unspecified',z=n.zone||'Unspecified boundary';if(!groups.has(p))groups.set(p,new Map());let g=groups.get(p);if(!g.has(z))g.set(z,[]);g.get(z).push(n)}
+ const cols=Math.min(3,groups.size),cw=390,gap=36,W=cols*(cw+gap)+gap,positions=new Map(),layouts=[];let rowY=90,rowH=0,i=0;
+ for(let [p,zones] of groups){if(i&&i%cols===0){rowY+=rowH+70;rowH=0}let x=gap+(i%cols)*(cw+gap),y=rowY+48,zz=[];for(let [z,nodes] of zones){let hh=40+Math.ceil(nodes.length/2)*124;zz.push({z,nodes,y,hh});nodes.forEach((n,j)=>positions.set(n.id,{x:x+19+(j%2)*180,y:y+35+Math.floor(j/2)*124,w:172,h:108,n}));y+=hh+12}let height=y-rowY+12;layouts.push({p,x,y:rowY,height,zz});rowH=Math.max(rowH,height);i++}
+ const H=rowY+rowH+75,svg=E('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':d.title||'Enterprise architecture',xmlns:ns});svg.style.width='100%';svg.style.minWidth='760px';
+ const bg=E('g'),links=E('g'),nodes=E('g');svg.append(bg,links,nodes);bg.append(E('rect',{width:W,height:H,fill:'#ffffff'}));bg.append(E('text',{x:24,y:30,fill:'#102b46','font-size':18,'font-weight':700},'ENTERPRISE SECURITY ARCHITECTURE'));bg.append(E('text',{x:24,y:53,fill:'#52677a','font-size':12},'Provider boundaries  •  Numbered directional flows  •  Component-level controls'));
+ const palette=['#b65d0b','#0874b9','#a62c32','#367d58','#6a52a3'];const colors=new Map();layouts.forEach((l,i)=>{let c=palette[i%palette.length];colors.set(l.p,c);bg.append(E('rect',{x:l.x,y:l.y,width:cw,height:l.height,rx:12,fill:'#f8fafc',stroke:c,'stroke-width':2}));bg.append(E('rect',{x:l.x,y:l.y,width:cw,height:38,rx:8,fill:c}));bg.append(E('text',{x:l.x+12,y:l.y+24,fill:'white','font-size':14,'font-weight':700},l.p));for(let z of l.zz){bg.append(E('rect',{x:l.x+10,y:z.y,width:cw-20,height:z.hh,rx:6,fill:'#fff',stroke:'#a8bacb','stroke-dasharray':'5 3'}));bg.append(E('text',{x:l.x+20,y:z.y+19,fill:'#334155','font-size':11,'font-weight':600},z.z))}});
+ function icon(g,n,x,y,c){const bank=d.official_icons||{};const hit=bank[(String(n.provider||'')+'|'+String(n.technology||'')).trim().toLowerCase()]||bank[(String(n.provider||'')+'|'+String(n.label||'')).trim().toLowerCase()];if(hit){g.append(E('image',{x:x-20,y:y-20,width:40,height:40,href:hit.uri}));g.append(E('title',{},'Vendor asset: '+hit.source));return;}let t=(n.technology+' '+n.label+' '+n.domain).toLowerCase();let a={stroke:c,'stroke-width':2,fill:'none','stroke-linejoin':'round'};let add=(tag,b)=>g.append(E(tag,{...a,...b}));if(/database|storage|backup|\brds\b|object|vault/.test(t)){add('ellipse',{cx:x,cy:y-12,rx:17,ry:6});add('path',{d:`M${x-17} ${y-12}v25q17 12 34 0v-25 M${x-17} ${y}q17 12 34 0`})}else if(/firewall|security|guard|defender|identity|iam|entra|key|zero trust/.test(t)){add('path',{d:`M${x} ${y-20}l18 7v15q-4 13 -18 19q-14 -6 -18 -19v-15Z M${x-8} ${y}l6 6 11 -13`})}else if(/network|router|vpc|vnet|gateway|connect|subnet/.test(t)){add('circle',{cx:x,cy:y,r:19});add('path',{d:`M${x-12} ${y}h24 M${x} ${y-12}v24 M${x+6} ${y-5}l6 5 -6 5 M${x-5} ${y-6}l5 -6 5 6`})}else{for(let j=0;j<3;j++){add('rect',{x:x-19,y:y-18+j*13,width:38,height:10,rx:2});add('circle',{cx:x-12,cy:y-13+j*13,r:1.5,fill:c})}}}
+ const detail=brsccsElement('div');detail.style.cssText='padding:12px;border:1px solid #b7cbd7;border-radius:8px;margin:10px 0';detail.textContent='Select a component or flow to inspect its details.';
+ function inspect(s){detail.textContent=s}
+ d.edges.forEach((e,j)=>{let a=positions.get(e.from),b=positions.get(e.to);if(!a||!b||a===b)return;let x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y;let mid=(y1+y2)/2+(j%5-2)*5;let g=E('g',{tabindex:0,role:'button','aria-label':e.label||'Flow'});g.append(E('path',{d:`M${x1} ${y1}V${mid}H${x2}V${y2}`,fill:'none',stroke:'#64748b','stroke-width':1.6,'stroke-dasharray':a.n.provider!==b.n.provider?'5 3':'none'}));g.append(E('path',{d:`M${x2-4} ${y2-7}L${x2} ${y2}L${x2+4} ${y2-7}`,fill:'none',stroke:'#64748b','stroke-width':2}));g.append(E('circle',{cx:(x1+x2)/2,cy:mid,r:9,fill:'#fff',stroke:'#64748b'}));g.append(E('text',{x:(x1+x2)/2,y:mid+3,'text-anchor':'middle','font-size':9,fill:'#334155'},j+1));g.append(E('title',{},e.label||'Proposed relationship'));g.onclick=()=>inspect(`${j+1}. ${a.n.label} → ${b.n.label}: ${e.label||'Unspecified relationship'}`);g.onkeydown=ev=>{if(ev.key==='Enter')g.onclick()};links.append(g)});
+ for(let {x,y,w,h,n} of positions.values()){let c=colors.get(n.provider||'Shared / unspecified')||'#52677a',g=E('g',{tabindex:0,role:'button','aria-label':n.label});g.append(E('rect',{x,y,width:w,height:h,rx:7,fill:'#fff',stroke:'#b8c9d6'}));icon(g,n,x+w/2,y+27,c);let words=String(n.label||n.id).match(/.{1,24}(?:\s|$)|.{1,24}/g)||[];words.slice(0,3).forEach((s,j)=>g.append(E('text',{x:x+w/2,y:y+59+j*13,'text-anchor':'middle',fill:'#142c42','font-size':11,'font-weight':600},s.trim())));g.append(E('title',{},`${n.label} — ${n.technology||''}`));g.onclick=()=>inspect(`${n.label} | ${n.provider||'Unspecified provider'} | ${n.zone||''} | ${n.technology||''} | ${n.purpose||''} | Controls: ${(n.controls||[]).join(', ')}`);g.onkeydown=ev=>{if(ev.key==='Enter')g.onclick()};nodes.append(g)}
+ const viewport=brsccsElement('div');viewport.style.cssText='overflow:auto;max-height:780px;border:1px solid #cbd5e1;background:white';viewport.append(svg);let zoom=1;const bar=brsccsElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0';function button(label,fn){let b=brsccsElement('button',label);b.type='button';b.onclick=fn;bar.append(b)}button('Zoom +',()=>{zoom=Math.min(3,zoom+.25);svg.style.width=zoom*100+'%'});button('Zoom −',()=>{zoom=Math.max(.5,zoom-.25);svg.style.width=zoom*100+'%'});button('Fit',()=>{zoom=1;svg.style.width='100%'});button('Download SVG',()=>{let u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));let a=document.createElement('a');a.href=u;a.download='BRSCCS-architecture.svg';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});section.append(bar,viewport,detail);section.append(brsccsElement('h4','Directional flow register'));brsccsRenderStructured(section,d.edges.map((e,i)=>({Flow:i+1,Source:positions.get(e.from).n.label,Destination:positions.get(e.to).n.label,Purpose:e.label})));section.append(brsccsElement('h4','Component security controls'));brsccsRenderStructured(section,d.nodes.map(n=>({Component:n.label,Provider:n.provider||'Unspecified',Boundary:n.zone,Technology:n.technology||'',Controls:n.controls||[]})));parent.append(section);
 }
 
 
@@ -1214,7 +1199,7 @@ function brsccsFormat(parent, content) {
 }
 
 
-function show(t){active=t;$('heading').textContent=t;$('chat').hidden=t!=='AI Assistant';$('panel').hidden=t==='AI Assistant';$('actions').hidden=t==='AI Assistant';$('report').hidden=t!=='Reports';for(const b of $('nav').children){b.classList.toggle('active',b.textContent===t);b.setAttribute('aria-current',b.textContent===t?'page':'false')} $('intro').replaceChildren();meta[t].forEach((v,i)=>{let p=document.createElement('p'),s=document.createElement('strong');s.textContent=['Overview','What we need from you','Expected results'][i];p.append(s,document.createTextNode(v));$('intro').append(p)});let c=catalog||{};let controls=(c.controls||[]).map(x=>x.join(' — ')).join('\n\n');let project=last||'No project generated yet. Open AI Assistant to begin.';let views={
+function show(t){document.body.classList.toggle("brsccs-chat-viewport",t==="AI Assistant");active=t;$('heading').textContent=t;$('chat').hidden=t!=='AI Assistant';$('panel').hidden=t==='AI Assistant';$('actions').hidden=t==='AI Assistant';$('report').hidden=t!=='Reports';for(const b of $('nav').children){b.classList.toggle('active',b.textContent===t);b.setAttribute('aria-current',b.textContent===t?'page':'false')} $('intro').replaceChildren();meta[t].forEach((v,i)=>{let p=document.createElement('p'),s=document.createElement('strong');s.textContent=['Overview','What we need from you','Expected results'][i];p.append(s,document.createTextNode(v));$('intro').append(p)});let c=catalog||{};let controls=(c.controls||[]).map(x=>x.join(' — ')).join('\n\n');let project=last||'No project generated yet. Open AI Assistant to begin.';let views={
 'Overview':'BRSCCS | Framework as a Service\n\nIntelligent Security Workspace. '+(last?'One current recommendation available.':'No current recommendation.')+'\nCloud execution: not enabled. Security posture: not measured.',
 'Benzene Ring Concept':'THE ORIGINAL IDEA\nBRSCCS applies molecular orbital and valence bond theory as inspiration for adaptive multicloud security. Benzene is a planar six-carbon ring with delocalized electrons. Resonance describes its electronic structure, not literal switching between bonds.\n\nORBITAL SECURITY THEORY (OST)\nOrbital overlap inspires complementary controls; delocalization inspires distributed capabilities; planar geometry inspires explicit topology. Resonance inspires alternative validated configurations. Electron is the proposed unified data integration framework.\n\nBOND\nBreakable key; Observation of encrypted data; Non-stop server; Dynamically reconfigurable security.\n\nThese are research concepts, not guarantees of protection. Proposed computational mappings must be tested against established controls. Source: My Thoughts.docx, pages 1–3.',
 'Benzene Ring':controls+'\n\nIllustrative topology analysis:\n'+'',
@@ -1248,7 +1233,7 @@ if (
 renderNativeRing(t)
 
 }
-async function init(){catalog=await fetch('/catalog').then(r=>r.json());for(let t of tabs){let b=document.createElement('button');b.textContent=t;b.onclick=()=>show(t);$('nav').append(b)}for(let [id,values] of [['mode',catalog.modes],['provider',['Automatic',...catalog.providers]]])for(let v of values){let o=document.createElement('option');o.textContent=v;$(id).append(o)}show('AI Assistant')}function headers(){return {'Content-Type':'application/json'}}$('send').onclick=async()=>{let message=$('message').value.trim();if(!message)return;let b=$('send');b.disabled=true;add('You',message);try{let r=await fetch('/chat',{method:'POST',headers:headers(),body:JSON.stringify({message,mode:($('brsccs-custom-service').value.trim() || $('mode').value),provider:$('custom').value||$('provider').value,history:history.slice(-20)})});if(!r.ok)throw Error('Request failed: '+r.status);last=(await r.json()).answer;add('BRSCCS',last);history.push({role:'user',content:message},{role:'assistant',content:last});$('message').value=''}catch(e){add('BRSCCS Support','Unable to complete this request. Please verify your workspace access and try again.');if(e.message.includes('401'))token=''}finally{b.disabled=false}};$('reset').onclick=()=>{history=[];last='';$('log').replaceChildren();show('AI Assistant')};$('export').onclick=async()=>{if(!last)return;const snapshot=last;const button=$('export');button.disabled=true;try{const diagram_png=await brsccsReportImage(snapshot);const r=await fetch('/export',{method:'POST',headers:headers(),body:JSON.stringify({text:snapshot,diagram_png})});if(!r.ok)throw Error('Report unavailable');const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='BRSCCS_Report.docx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){alert('Unable to prepare the report. Please try again.')}finally{button.disabled=false}};$('theme').onclick=()=>document.body.classList.toggle('dark');$('ask').onclick=()=>{let t=active;show('AI Assistant');$('message').value='Help me with '+t+': ';$('message').focus()};$('report').onclick=()=>$('export').click();$('notify').onclick=async()=>{try{let r=await fetch('/update-status');if(!r.ok)throw Error('Unavailable');let d=await r.json();$('status').textContent='Intelligence cache: '+d.status+(d.retrieved?' · '+d.retrieved:'')}catch(e){$('status').textContent='Update status unavailable'}};init().catch(()=>{$('status').textContent='Workspace information is temporarily unavailable.'})
+async function init(){catalog=await fetch('/catalog').then(r=>r.json());for(let t of tabs){let b=document.createElement('button');b.textContent=t;b.onclick=()=>show(t);$('nav').append(b)}for(let [id,values] of [['mode',catalog.modes],['provider',['Automatic',...catalog.providers]]])for(let v of values){let o=document.createElement('option');o.textContent=v;$(id).append(o)}show('AI Assistant')}function headers(){return {'Content-Type':'application/json'}}$('send').onclick=async(retry)=>{const input=$('message'),b=$('send');if(b.disabled)return;const isRetry=retry&&retry.brsRetry===true;const message=isRetry?retry.message:input.value.trim();if(!message)return;const payload=isRetry?retry.payload:{message,mode:($('brsccs-custom-service').value.trim()||$('mode').value),provider:$('custom').value||$('provider').value,history:history.slice(-20)};b.disabled=true;if(!isRetry){$('log').querySelectorAll('[data-brs-retry]').forEach(x=>x.remove());input.value='';add('You',message)}try{const r=await fetch('/chat',{method:'POST',headers:headers(),body:JSON.stringify(payload)});if(!r.ok)throw Error('Request failed');const answer=(await r.json()).answer;if(typeof answer!=='string'||!answer.trim())throw Error('Empty response');last=answer;add('BRSCCS',last);history.push({role:'user',content:message},{role:'assistant',content:last})}catch(e){add('BRSCCS Support','Unable to complete this request. You can retry without losing your draft.');const button=document.createElement('button');button.type='button';button.dataset.brsRetry='1';button.textContent='Retry message';button.onclick=async()=>{if(b.disabled)return;button.remove();await b.onclick({brsRetry:true,message,payload})};$('log').append(button)}finally{b.disabled=false}};$('reset').onclick=()=>{history=[];last='';$('log').replaceChildren();show('AI Assistant')};$('export').onclick=async()=>{if(!last)return;const snapshot=last;const button=$('export');button.disabled=true;try{const diagram_png=await brsccsReportImage(snapshot);const r=await fetch('/export',{method:'POST',headers:headers(),body:JSON.stringify({text:snapshot,diagram_png})});if(!r.ok)throw Error('Report unavailable');const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='BRSCCS_Report.docx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){alert('Unable to prepare the report. Please try again.')}finally{button.disabled=false}};$('theme').onclick=()=>document.body.classList.toggle('dark');$('ask').onclick=()=>{let t=active;show('AI Assistant');$('message').value='Help me with '+t+': ';$('message').focus()};$('report').onclick=()=>$('export').click();$('notify').onclick=async()=>{try{let r=await fetch('/update-status');if(!r.ok)throw Error('Unavailable');let d=await r.json();$('status').textContent='Intelligence cache: '+d.status+(d.retrieved?' · '+d.retrieved:'')}catch(e){$('status').textContent='Update status unavailable'}};init().catch(()=>{$('status').textContent='Workspace information is temporarily unavailable.'})
 ;(()=>{
  const send=$('send'), reset=$('reset'), message=$('message'), log=$('log');
  const original=send.onclick, originalReset=reset.onclick;
@@ -1257,7 +1242,7 @@ async function init(){catalog=await fetch('/catalog').then(r=>r.json());for(let 
  log.before(welcome); log.after(status); log.setAttribute('aria-live','polite');
  send.textContent='Send message'; message.placeholder='Ask BRSCCS a question or request a follow-up…';
  let busy=false;
- send.onclick=async()=>{if(busy||!message.value.trim())return; busy=true; reset.disabled=true; message.readOnly=true; welcome.hidden=true; status.textContent='BRSCCS is preparing your response…'; try{await original.call(send)}finally{busy=false;reset.disabled=false;message.readOnly=false;status.textContent='';message.focus();log.scrollTop=log.scrollHeight}};
+ send.onclick=async(event)=>{if(busy||(!(event&&event.brsRetry===true)&&!message.value.trim()))return;busy=true;reset.disabled=true;message.readOnly=false;welcome.hidden=true;status.textContent='BRSCCS is preparing your response…';try{await original.call(send,event)}finally{busy=false;reset.disabled=false;status.textContent='';log.scrollTop=log.scrollHeight}};
  reset.onclick=()=>{if(busy)return;originalReset.call(reset);welcome.hidden=false;status.textContent='';message.value='';message.focus()};
  message.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send.click()}});
 })();
@@ -1268,27 +1253,201 @@ const originalArchitecture=brsccsArchitecture, ns='http://www.w3.org/2000/svg';
 const E=(t,a={},v)=>{let e=document.createElementNS(ns,t);Object.entries(a).forEach(([k,x])=>e.setAttribute(k,x));if(v!==undefined)e.textContent=v;return e};
 const H=(t,v)=>{let e=document.createElement(t);if(v!==undefined)e.textContent=v;return e};
 function renderRing(host,r){
- if(!Array.isArray(r.vertices)||r.vertices.length!==6||!Array.isArray(r.bonds)||r.bonds.length!==6||!r.vertices.every(v=>typeof v.provider==='string')||!r.bonds.every(b=>Array.isArray(b.baseline)&&b.baseline.length&&Array.isArray(b.enhanced)&&b.enhanced.length>=2&&b.enhanced.every(x=>Array.isArray(x)&&x.length)))throw Error('Incomplete ring configuration');
- const panel=H('div');panel.style.cssText='background:#081a2b;color:#e9f3ff;padding:14px;border-radius:12px;margin:12px 0';host.append(panel);
- const title=H('h3','Dynamic Benzene Ring · Simulation');panel.append(title);
- const s=E('svg',{viewBox:'0 0 660 580',role:'img','aria-label':'Animated provider security ring',style:'width:100%;max-height:650px'});panel.append(s);
- const pts=Array.from({length:6},(_,i)=>[330+205*Math.sin(i*Math.PI/3),285-205*Math.cos(i*Math.PI/3)]);
- s.append(E('circle',{cx:330,cy:285,r:120,fill:'#123b4e',stroke:'#5eead4','stroke-dasharray':'5 5'}));
- const lines=E('g'), movers=E('g'), dots=E('g'), nodes=E('g');s.append(lines,movers,dots,nodes);
- pts.forEach(([x,y],i)=>{nodes.append(E('rect',{x:x-77,y:y-27,width:154,height:54,rx:10,fill:'#173e56',stroke:'#5eead4'}),E('text',{x,y:y-4,fill:'white','text-anchor':'middle','font-size':13},r.vertices[i].provider.slice(0,24)),E('text',{x,y:y+13,fill:'#b9d9e5','text-anchor':'middle','font-size':10},String(r.vertices[i].role||'').slice(0,28)))});
- nodes.append(E('circle',{cx:330,cy:285,r:65,fill:'#075e69'}),E('text',{x:330,y:280,fill:'white','text-anchor':'middle','font-size':20},'BRSCCS'),E('text',{x:330,y:301,fill:'white','text-anchor':'middle','font-size':12},'Dynamic BOND · OST'));
- const controls=H('div'), detail=H('div'), table=H('div'), status=H('p');panel.append(controls,status,detail,table);
- const pause=H('button','Pause motion'), next=H('button','Rotate now'), interval=H('select');[3,5,10,30].forEach(n=>{let o=H('option',n+' seconds');o.value=n;interval.append(o)});interval.value=5;controls.append(pause,next,interval);
- let cycle=0,selected=0,running=true,elapsed=0,motion=0,last=performance.now();
- const active=i=>r.bonds[i].baseline.concat((i+cycle)%2===0?r.bonds[i].enhanced[Math.floor(cycle/2)%r.bonds[i].enhanced.length]:[]);
- const particles=Array.from({length:6},()=>{let e=E('circle',{r:5,fill:'#facc15'});dots.append(e);return e});
- const tokens=Array.from({length:6},(_,i)=>{let g=E('g',{'pointer-events':'none'}),t=E('text',{x:0,y:4,'text-anchor':'middle',fill:'white','font-size':9});g.append(E('rect',{x:-55,y:-11,width:110,height:22,rx:5,fill:'#16475b',stroke:'#5eead4'}),t);movers.append(g);return {g,t,i}});
- function draw(){lines.replaceChildren();table.replaceChildren();for(let i=0;i<6;i++){let a=pts[i],b=pts[(i+1)%6],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),dbl=(i+cycle)%2===0;for(let o of dbl?[-5,5]:[0])lines.append(E('line',{x1:a[0]-dy/l*o,y1:a[1]+dx/l*o,x2:b[0]-dy/l*o,y2:b[1]+dx/l*o,stroke:dbl?'#5eead4':'#b9a6ff','stroke-width':3}));let hit=E('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'transparent','stroke-width':30,style:'cursor:pointer'});hit.onclick=()=>{selected=i;draw()};lines.append(hit);let btn=H('button',`B${i+1} · ${r.vertices[i].provider} ↔ ${r.vertices[(i+1)%6].provider} · ${dbl?'Double':'Single'}`);btn.style.cssText='display:block;margin:5px 0;white-space:normal';btn.onclick=()=>{selected=i;draw()};table.append(btn)}
- let b=r.bonds[selected];detail.replaceChildren(H('h4','Bond B'+(selected+1)+' — '+String(b.purpose||'')),H('p','Active: '+active(selected).join(' · ')),H('p','Next: '+b.baseline.concat((selected+cycle+1)%2===0?b.enhanced[Math.floor((cycle+1)/2)%b.enhanced.length]:[]).join(' · ')),H('p','Dynamic BOND: '+String(b.bond_mapping||'')),H('p','OST: '+String(b.ost_mapping||'')));}
- function rotate(){cycle++;elapsed=0;draw()}
- function tick(now){if(!panel.isConnected)return;let dt=Math.min(100,now-last);last=now;if(running){elapsed+=dt;motion+=dt;if(elapsed>=Number(interval.value)*1000)rotate()}tokens.forEach(({g,t,i})=>{let a=pts[i],b=pts[(i+1)%6],p=.24+.52*((motion/3000+i*.17)%1),list=active(i);g.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*p} ${a[1]+(b[1]-a[1])*p})`);t.textContent=String(list[Math.floor(motion/1500+i)%list.length]).slice(0,22)});particles.forEach((e,i)=>{let a=motion*.0007+i*Math.PI/3;e.setAttribute('cx',330+105*Math.cos(a));e.setAttribute('cy',285+105*Math.sin(a))});status.textContent=`${running?'Running':'Paused'} · Configuration ${cycle%2?'B':'A'} · Cycle ${cycle+1} · Simulated profiles; baseline controls retained`;requestAnimationFrame(tick)}
- pause.onclick=()=>{running=!running;pause.textContent=running?'Pause motion':'Resume motion'};next.onclick=rotate;draw();tokens.forEach(({g,t,i})=>{let a=pts[i],b=pts[(i+1)%6];g.setAttribute('transform',`translate(${(a[0]+b[0])/2} ${(a[1]+b[1])/2})`);t.textContent=String(active(i)[0]).slice(0,22)});requestAnimationFrame(tick);
+ const panel=H('div');panel.style.cssText='background:#081a2b;color:white;padding:14px;border-radius:12px';host.append(panel);panel.append(H('h3','Unified Dynamic Benzene Ring · Simulation'));
+ const pts=r.vertices.map(v=>[v.x,v.y]), xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);const minX=Math.min(...xs)-100,minY=Math.min(...ys)-65,w=Math.max(...xs)-minX+100,h=Math.max(...ys)-minY+65;
+ const s=E('svg',{viewBox:`${minX} ${minY} ${w} ${h}`,style:`width:100%;height:auto;min-width:${Math.max(600,w*0.85)}px`,role:'img','aria-label':'Unified fused provider rings'});const wrap=H('div');wrap.style.overflowX='auto';wrap.append(s);panel.append(wrap);
+ s.append(E('rect',{x:minX,y:minY,width:w,height:h,fill:'#081a2b'}));const lines=E('g'),dots=E('g'),moving=E('g'),nodes=E('g');s.append(lines,dots,moving,nodes);
+ pts.forEach(([x,y],i)=>{nodes.append(E('rect',{x:x-78,y:y-25,width:156,height:50,rx:8,fill:'#173e56',stroke:'#5eead4'}),E('text',{x,y:y+4,fill:'white','text-anchor':'middle','font-size':12},r.vertices[i].provider))});
+ const detail=H('div'),table=H('div'),status=H('p'),pause=H('button','Pause motion'),next=H('button','Change profile now');panel.append(pause,next,status,detail,table);let cycle=0,running=true,selected=0,last=performance.now(),motion=0;
+ const particles=r.faces.map(f=>{const cx=f.reduce((v,i)=>v+pts[i][0],0)/6,cy=f.reduce((v,i)=>v+pts[i][1],0)/6,rad=Math.hypot(pts[f[0]][0]-cx,pts[f[0]][1]-cy)*.55;dots.append(E('circle',{cx,cy,r:rad,fill:'none',stroke:'#38758a','stroke-dasharray':'5 8'}));return {cx,cy,rad,d:Array.from({length:6},()=>{let e=E('circle',{r:8,fill:'#ffe36b',style:'filter:drop-shadow(0 0 7px #ffdb42)'});dots.append(e);return e})}});
+ const tokens=r.bonds.map((b,i)=>{const g=E('g'),c=E('circle',{r:19,fill:'#0e7490',stroke:'#a5f3fc'}),t=E('text',{'text-anchor':'middle',y:4,fill:'white','font-size':12,'font-weight':700},'◆'),tip=E('title',{},'');const im=E('image',{x:-15,y:-15,width:30,height:30,visibility:'hidden'});g.append(c,im,t,tip);moving.append(g);return {g,t,tip,b,i,im}});
+  // Alternate two matchings of the fused graph; shared edges drawn only once.
+ function matching(phase){
+ const adj=pts.map(()=>[]);r.bonds.forEach((b,i)=>{adj[b.u].push([b.v,i]);adj[b.v].push([b.u,i])});
+ const color=pts.map(()=>-1);for(let root=0;root<pts.length;root++){if(color[root]>=0)continue;color[root]=0;let q=[root];for(let u of q)for(let [v] of adj[u])if(color[v]<0){color[v]=1-color[u];q.push(v)}}
+ function solve(avoid){let mate=new Map();function visit(u,seen){let opts=adj[u].slice().sort((a,b)=>Number(avoid.has(a[1]))-Number(avoid.has(b[1])));for(let [v,i] of opts){if(seen.has(v))continue;seen.add(v);if(!mate.has(v)||visit(mate.get(v)[0],seen)){mate.set(v,[u,i]);return true}}return false}for(let u=0;u<pts.length;u++)if(color[u]===0)visit(u,new Set());return new Set([...mate.values()].map(x=>x[1]))}
+ let first=solve(new Set());return phase?solve(first):first;
+ }
+ function draw(){lines.replaceChildren();table.replaceChildren();let doubles=matching(cycle%2);r.bonds.forEach((b,i)=>{let a=pts[b.u],c=pts[b.v],dx=c[0]-a[0],dy=c[1]-a[1],l=Math.hypot(dx,dy);for(let o of doubles.has(i)?[-5,5]:[0])lines.append(E('line',{x1:a[0]-dy/l*o,y1:a[1]+dx/l*o,x2:c[0]-dy/l*o,y2:c[1]+dx/l*o,stroke:doubles.has(i)?'#5eead4':'#b9a6ff','stroke-width':3}));let label=E('text',{x:(a[0]+c[0])/2,y:(a[1]+c[1])/2-8,fill:'white','text-anchor':'middle','font-size':11},'B'+(i+1));lines.append(label);let btn=H('button','B'+(i+1)+' · '+b.purpose);btn.onclick=()=>{selected=i;draw()};table.append(btn)});let b=r.bonds[selected];detail.replaceChildren(H('h4','B'+(selected+1)+' · '+b.purpose),H('p','Baseline: '+b.baseline.join(' · ')),H('p','Candidate technologies (compatibility requires validation): '+b.technologies.join(' · ')),H('p','Profile: '+b.enhanced[cycle%2].join(' · ')),H('p',b.bond_mapping),H('p',b.ost_mapping));panel.dataset.profile=String(cycle);status.textContent='Cycle '+(cycle+1)+' · '+r.providers.join(' / ')+' · simulated profiles';}
+ function tick(now){if(!panel.isConnected)return;panel.dataset.motionFrames=String(Number(panel.dataset.motionFrames||0)+1);if(running){let before=Math.floor(motion/5000);motion+=Math.max(0,now-last);let elapsed=Math.floor(motion/5000)-before;if(elapsed>0){cycle+=elapsed;draw()}}last=now;particles.forEach(p=>p.d.forEach((e,i)=>{let a=motion/850+i*Math.PI/3;e.setAttribute('cx',p.cx+p.rad*Math.cos(a));e.setAttribute('cy',p.cy+p.rad*Math.sin(a))}));tokens.forEach(({g,t,tip,b,i,im})=>{let a=pts[b.u],c=pts[b.v],f=.20+.60*(.5-.5*Math.cos(motion/600+i));g.setAttribute('transform',`translate(${a[0]+(c[0]-a[0])*f} ${a[1]+(c[1]-a[1])*f})`);let names=b.technologies.length?b.technologies:b.baseline;let name=names[cycle%names.length];const bank=r.official_icons||{};const hit=[r.vertices[b.u].provider,r.vertices[b.v].provider].map(p=>bank[(p+'|'+name).toLowerCase()]).find(Boolean);if(hit){im.setAttribute('href',hit.uri);im.setAttribute('visibility','visible');t.setAttribute('visibility','hidden')}else{im.setAttribute('visibility','hidden');t.setAttribute('visibility','visible')}t.textContent=name.trim().slice(0,4).toUpperCase();tip.textContent=name+' · candidate technology, simulated motion';});requestAnimationFrame(tick)}pause.onclick=()=>{running=!running;pause.textContent=running?'Pause motion':'Resume motion'};next.onclick=()=>{cycle++;draw()};draw();requestAnimationFrame(tick);
 }
-brsccsArchitecture=function(parent,raw){originalArchitecture(parent,raw);let d;try{d=JSON.parse(raw)}catch{return}const sections=parent.querySelectorAll('.brsccs-project-architecture');const section=sections[sections.length-1];if(!section)return;const host=H('div');section.append(host);try{if(!Array.isArray(d.ring?.rings)||!d.ring.rings.length)throw Error('No structured ring returned');d.ring.rings.forEach(r=>renderRing(host,r));}catch(e){host.append(H('p','Dynamic ring unavailable: '+e.message+'. Ask the assistant to regenerate the complete architecture.'))}};
+brsccsArchitecture=function(parent,raw){let d;try{d=JSON.parse(raw)}catch{originalArchitecture(parent,raw);return}const host=H('section');host.className='brsccs-dynamic-ring';parent.append(host);try{if(!Array.isArray(d.ring?.faces)||!d.ring.faces.length)throw Error('No structured ring returned');renderRing(host,d.ring);}catch(e){host.append(H('p','Dynamic ring unavailable: '+e.message+'. Ask the assistant to regenerate the complete architecture.'))}originalArchitecture(parent,raw)};
 })();
-</script></html>
+</script><script>
+async function brsReportFigures(text){
+ const fence=String.fromCharCode(96).repeat(3);if(!text.includes(fence+'brsccs-architecture'))return {diagram_png:'',ring_pngs:[]};
+ const host=document.createElement('div');host.style.cssText='position:fixed;left:-100000px;top:0;width:1200px';document.body.append(host);try{brsccsFormat(host,text);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ async function png(svg,dark=false){const clone=svg.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.removeAttribute('style');const v=clone.getAttribute('viewBox').split(/\s+/).map(Number);const scale=Math.min(3,2400/v[2],6000/v[3],Math.sqrt(12000000/(v[2]*v[3])));const w=Math.floor(v[2]*scale),h=Math.floor(v[3]*scale);clone.setAttribute('width',w);clone.setAttribute('height',h);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'}));try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.fillStyle=dark?'#081a2b':'#ffffff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);return c.toDataURL('image/png').split(',')[1]}finally{URL.revokeObjectURL(url)}}
+ const arch=host.querySelector('.brsccs-project-architecture svg');if(!arch)throw Error('Architecture unavailable');const rings=[...host.querySelectorAll('.brsccs-dynamic-ring svg')];if(!rings.length)throw Error('Ring unavailable');return {diagram_png:await png(arch),ring_pngs:await Promise.all(rings.map(s=>png(s,true)))};}finally{host.remove()}
+}
+function brsInstallExports(){const word=$('export');const pdf=document.createElement('button');pdf.type='button';pdf.textContent='Export PDF report';word.after(pdf);let busy=false;async function run(format){if(!last||busy)return;busy=true;word.disabled=pdf.disabled=true;const snapshot=last.includes('```brsccs-architecture')?last:([...history].reverse().find(h=>h.role==='assistant'&&String(h.content).includes('```brsccs-architecture'))?.content||last);try{const figures=await brsReportFigures(snapshot);const r=await fetch('/export',{method:'POST',headers:headers(),body:JSON.stringify({text:snapshot,format,...figures})});if(!r.ok)throw Error('Report unavailable');const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='BRSCCS_Report.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){alert('Unable to prepare the complete report. Please try again.')}finally{busy=false;word.disabled=pdf.disabled=false}}word.onclick=()=>run('docx');pdf.onclick=()=>run('pdf');}
+
+brsInstallExports();
+</script><style id="brsccs-fixed-chat-v1">
+body.brsccs-chat-viewport{height:100vh;height:100dvh;overflow:hidden;display:flex}
+body.brsccs-chat-viewport main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:12px clamp(12px,3vw,40px);gap:6px}
+body.brsccs-chat-viewport main>.brsccs-hero,body.brsccs-chat-viewport main>.workspace-sub,body.brsccs-chat-viewport #intro{display:none!important}
+body.brsccs-chat-viewport #heading{flex:none;font-size:22px;margin:0 auto}
+body.brsccs-chat-viewport main>.toolbar{flex:none}
+body.brsccs-chat-viewport #chat:not([hidden]){display:flex;flex:1 1 0;min-height:0;flex-direction:column;overflow:hidden;margin:0 auto;gap:6px}
+body.brsccs-chat-viewport #log{display:flex;flex:1 1 0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;overflow-anchor:auto}
+body.brsccs-chat-viewport #log:empty{display:flex}
+body.brsccs-chat-viewport #chat>*:not(#log){flex:none}
+body.brsccs-chat-viewport #chat textarea{min-height:54px;height:72px;max-height:20dvh;resize:none;overflow:auto;margin:0}
+body.brsccs-chat-viewport #chat>.toolbar{margin:0;gap:5px}
+body.brsccs-chat-viewport #chat>.toolbar button,body.brsccs-chat-viewport #chat>.toolbar input,body.brsccs-chat-viewport #chat>.toolbar select{padding:7px;font-size:13px}
+body.brsccs-chat-viewport #chat>small{font-size:11px}
+body.brsccs-chat-viewport #brsccs-ring-visual{max-height:20dvh;overflow:auto;flex:none}
+@media(max-width:700px){body.brsccs-chat-viewport{flex-direction:column}body.brsccs-chat-viewport aside{flex:none;max-height:18dvh;overflow:auto}body.brsccs-chat-viewport aside .brand-info{display:none}body.brsccs-chat-viewport main{flex:1;height:auto;width:100%;min-height:0}body.brsccs-chat-viewport #chat>.toolbar input,body.brsccs-chat-viewport #chat>.toolbar select{min-width:90px}body.brsccs-chat-viewport #chat>.toolbar label{display:none}}
+</style><style id="brsccs-assistant-ambient-v1">
+body.brsccs-chat-viewport main{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#073c68 0%,#061c39 55%,#031126 100%);color:#eefaff}
+body.brsccs-chat-viewport #chat{position:relative;isolation:isolate}
+body.brsccs-chat-viewport #log{position:relative;z-index:1;background:transparent!important}
+body.brsccs-chat-viewport #chat>.toolbar,body.brsccs-chat-viewport #chat>textarea,body.brsccs-chat-viewport #chat>small{position:relative;z-index:2}
+body.brsccs-chat-viewport #chat>.toolbar{background:#082d4cdd;border-radius:9px;padding:5px}
+body.brsccs-chat-viewport #chat>small{color:#c2d9eb}
+#brsccs-ambient-ring{display:none;pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:1;transition:opacity .4s}
+body.brsccs-chat-viewport #brsccs-ambient-ring{display:block}
+body.brsccs-chat-viewport #chat.brsccs-has-conversation #brsccs-ambient-ring{opacity:.13}
+#brsccs-ambient-ring .bond-extra{animation:brsBond 10s steps(1,end) infinite}
+#brsccs-ambient-ring .bond-extra.alt{animation-delay:-5s}
+@keyframes brsBond{0%,100%{opacity:1}50%{opacity:0}}
+#brsccs-ambient-ring .orbit{transform-origin:500px 300px;animation:brsOrbit 36s linear infinite}
+@keyframes brsOrbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#brsccs-ambient-ring *{animation:none!important}}
+</style><script id="brsccs-ambient-script-v1">
+(()=>{const chat=document.getElementById('chat'),log=document.getElementById('log');if(!chat||!log)return;
+const ns='http://www.w3.org/2000/svg';function el(tag,attrs={},text){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n}
+const s=el('svg',{id:'brsccs-ambient-ring',viewBox:'0 0 1000 600',preserveAspectRatio:'xMidYMid meet','aria-hidden':'true'});chat.prepend(s);
+const defs=el('defs'),glow=el('filter',{id:'brsAmbientGlow',x:'-100%',y:'-100%',width:'300%',height:'300%'}),blur=el('feGaussianBlur',{stdDeviation:4,result:'blur'}),merge=el('feMerge');merge.append(el('feMergeNode',{in:'blur'}),el('feMergeNode',{in:'SourceGraphic'}));glow.append(blur,merge);defs.append(glow);s.append(defs);
+for(const r of [205,250,285])s.append(el('circle',{cx:500,cy:300,r,fill:'none',stroke:'#1688bb','stroke-width':1,'stroke-dasharray':'3 9',opacity:.5,class:'orbit'}));
+const pts=Array.from({length:6},(_,i)=>[500+205*Math.sin(i*Math.PI/3),300-205*Math.cos(i*Math.PI/3)]),names=['AWS','Azure','Google Cloud','IBM Cloud','OCI','Alibaba Cloud'],tech=['IAM','WAF','KMS','SIEM','EDR','ZTNA','DLP','IDS','PKI','SOAR','MFA','CSPM'];
+const moving=[];for(let i=0;i<6;i++){const a=pts[i],b=pts[(i+1)%6],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);s.append(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#55eaff','stroke-width':3,filter:'url(#brsAmbientGlow)'}),el('line',{x1:a[0]-dy/l*9,y1:a[1]+dx/l*9,x2:b[0]-dy/l*9,y2:b[1]+dx/l*9,stroke:'#ffcf65','stroke-width':2,class:'bond-extra '+(i%2?'alt':'')}));const dot=el('circle',{r:6,fill:'#b4ffff',filter:'url(#brsAmbientGlow)'}),g=el('g'),t=el('text',{y:4,'text-anchor':'middle',fill:'#fff','font-size':10,'font-weight':700},tech[i]);g.append(el('circle',{r:17,fill:'#063453',stroke:'#66eaff'}),t);s.append(dot,g);moving.push({a,b,dot,g,t,i})}
+for(let i=0;i<6;i++){const [x,y]=pts[i],g=el('g',{transform:`translate(${x} ${y})`});g.append(el('polygon',{points:'-70,0 -48,-28 48,-28 70,0 48,28 -48,28',fill:'#082b4e',stroke:'#60eaff','stroke-width':2,filter:'url(#brsAmbientGlow)'}),el('text',{'text-anchor':'middle',y:5,fill:'#fff','font-size':16,'font-weight':700},names[i]));s.append(g)}
+s.append(el('circle',{cx:500,cy:300,r:100,fill:'#061d38',stroke:'#42d9f5','stroke-dasharray':'4 5','stroke-width':2}),el('text',{x:500,y:285,'text-anchor':'middle',fill:'#a4f4ff','font-size':38},'⬡'),el('text',{x:500,y:325,'text-anchor':'middle',fill:'#fff','font-size':30,'font-weight':700},'BRSCCS'),el('text',{x:500,y:350,'text-anchor':'middle',fill:'#c6eaff','font-size':15},'BOND · OST'),el('text',{x:500,y:560,'text-anchor':'middle',fill:'#a5d6eb','font-size':12},'Illustrative cloud security motion · not live enforcement'));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');function frame(now){const t=reduced.matches?0:now;for(const m of moving){const f=(t/2300+m.i/6)%1,q=.5+.25*Math.sin(t/1300+m.i);m.dot.setAttribute('cx',m.a[0]+(m.b[0]-m.a[0])*f);m.dot.setAttribute('cy',m.a[1]+(m.b[1]-m.a[1])*f);m.g.setAttribute('transform',`translate(${m.a[0]+(m.b[0]-m.a[0])*q} ${m.a[1]+(m.b[1]-m.a[1])*q})`);m.t.textContent=tech[(m.i+6*Math.floor(t/5000))%tech.length]}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function sync(){chat.classList.toggle('brsccs-has-conversation',log.children.length>1)}new MutationObserver(sync).observe(log,{childList:true});sync();
+})();</script>
+<style id="brsccs-chat-contrast-v2">
+
+/* Actual conversation article containers */
+
+body.brsccs-chat-viewport #log article {
+    background-color: #ffffff !important;
+    color: #142638 !important;
+    border-color: #c8dce8 !important;
+}
+
+/* Ordinary response content inherits article color */
+
+body.brsccs-chat-viewport #log article :is(
+    p, li, ul, ol, h1, h2, h3, h4, h5, h6,
+    strong, em, blockquote, span
+):not(svg *):not(.brsccs-response-label) {
+    color: inherit;
+}
+
+/* Light theme response labels */
+
+body.brsccs-chat-viewport #log article
+.brsccs-response-label {
+    color: #126d77 !important;
+}
+
+/* Light theme references */
+
+body.brsccs-chat-viewport #log article
+a:not(svg *) {
+    color: #075eaa !important;
+    text-decoration: underline;
+}
+
+/* Light theme tables */
+
+body.brsccs-chat-viewport #log article th {
+    background-color: #075568 !important;
+    color: #ffffff !important;
+}
+
+body.brsccs-chat-viewport #log article td {
+    color: #142638 !important;
+    border-color: #cbdce5 !important;
+}
+
+/* Light theme technical content */
+
+body.brsccs-chat-viewport #log article pre,
+body.brsccs-chat-viewport #log article code {
+    background-color: #edf4f8;
+    color: #17374b;
+}
+
+/* Dark theme conversation panels */
+
+body.dark.brsccs-chat-viewport #log article {
+    background-color: #142d48 !important;
+    color: #e1edf5 !important;
+    border-color: #315467 !important;
+}
+
+body.dark.brsccs-chat-viewport #log article
+.brsccs-response-label {
+    color: #75d6d6 !important;
+}
+
+body.dark.brsccs-chat-viewport #log article
+a:not(svg *) {
+    color: #80dfff !important;
+}
+
+body.dark.brsccs-chat-viewport #log article td {
+    color: #e1edf5 !important;
+    border-color: #315467 !important;
+}
+
+body.dark.brsccs-chat-viewport #log article pre,
+body.dark.brsccs-chat-viewport #log article code {
+    background-color: #10243b;
+    color: #e1edf5;
+}
+
+/* Welcome message */
+
+body.brsccs-chat-viewport #log .br-welcome {
+    color: #142638 !important;
+}
+
+body.dark.brsccs-chat-viewport #log .br-welcome {
+    color: #e1edf5 !important;
+}
+
+/* Composer readability */
+
+body.brsccs-chat-viewport #chat textarea,
+body.brsccs-chat-viewport #chat input,
+body.brsccs-chat-viewport #chat select {
+    color: #142638 !important;
+    background-color: #ffffff !important;
+}
+
+body.dark.brsccs-chat-viewport #chat textarea,
+body.dark.brsccs-chat-viewport #chat input,
+body.dark.brsccs-chat-viewport #chat select {
+    color: #e1edf5 !important;
+    background-color: #142d48 !important;
+}
+
+body.brsccs-chat-viewport #chat textarea::placeholder,
+body.brsccs-chat-viewport #chat input::placeholder {
+    color: #64748b !important;
+    opacity: 1;
+}
+
+body.dark.brsccs-chat-viewport #chat textarea::placeholder,
+body.dark.brsccs-chat-viewport #chat input::placeholder {
+    color: #b6cddd !important;
+}
+
+</style>
+
+</html>

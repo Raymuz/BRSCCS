@@ -9,11 +9,15 @@ COPY requirements.txt requirements.lock.txt ./
 
 RUN pip install --no-cache-dir -r requirements.lock.txt -r requirements.txt && pip check
 
-COPY app.py index.html foundation.txt ./
+RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation && rm -rf /var/lib/apt/lists/*
+
+COPY app.py bucket_sync.py report_engine.py intelligence_store.py icon_engine.py index.html foundation.txt technology_seed.json ./
 
 RUN useradd --create-home --uid 1000 brsccs \
     && mkdir -p /app/state \
     && chown -R brsccs:brsccs /app
+
+COPY --chown=brsccs:brsccs icon_seeds/ /app/icon_seeds/
 
 USER brsccs
 
