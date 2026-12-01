@@ -1,0 +1,60 @@
+{
+  "Identity": [
+    "AWS IAM",
+    "Microsoft Entra ID",
+    "Google Cloud IAM",
+    "Okta",
+    "CyberArk",
+    "Ping Identity"
+  ],
+  "Network": [
+    "AWS Network Firewall",
+    "Azure Firewall",
+    "Cloud Armor",
+    "Fortinet",
+    "Palo Alto Networks",
+    "Cloudflare",
+    "Cisco"
+  ],
+  "Data": [
+    "AWS KMS",
+    "Azure Key Vault",
+    "Cloud KMS",
+    "HashiCorp Vault",
+    "HSM",
+    "DLP",
+    "Tokenization"
+  ],
+  "Workloads": [
+    "CrowdStrike Falcon",
+    "Microsoft Defender",
+    "SentinelOne",
+    "Falco",
+    "Trivy",
+    "Kubernetes NetworkPolicy"
+  ],
+  "Monitoring": [
+    "Microsoft Sentinel",
+    "Google Security Operations",
+    "Splunk",
+    "Amazon GuardDuty",
+    "Security Command Center",
+    "AWS Security Hub"
+  ],
+  "Recovery": [
+    "AWS Backup",
+    "Azure Backup",
+    "Veeam",
+    "Rubrik",
+    "Commvault",
+    "S3 Object Lock"
+  ],
+  "Specialized": [
+    "Claroty",
+    "Nozomi Networks",
+    "Dragos",
+    "Post-quantum cryptography",
+    "API security",
+    "AI model security"
+  ]
+}
